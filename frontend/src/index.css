@@ -467,6 +467,30 @@ p {
   }
 }
 
+/* Zero-jitter GPU-accelerated auto-hide header on mobile viewports */
+.mobile-header-motion {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 200ms ease;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.mobile-sticky-sync {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+@media (max-width: 767px) {
+  .mobile-header-motion.is-hidden-mobile {
+    transform: translate3d(0, -105%, 0);
+  }
+
+  html.mobile-header-hidden .mobile-sticky-sync {
+    transform: translate3d(0, -68px, 0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   *,

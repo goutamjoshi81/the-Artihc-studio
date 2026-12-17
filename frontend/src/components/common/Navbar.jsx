@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import { Menu, X, ShoppingBag, Shield, ArrowUpRight } from 'lucide-react';
 import BrandLogo from './BrandLogo';
@@ -6,16 +6,98 @@ import { studioStore } from '../../data/store';
 
 export default function Navbar({ onOpenCart }) {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isHeaderHidden, setIsHeaderHidden] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cartCount, setCartCount] = useState(0);
   const location = useLocation();
 
+  const lastScrollYRef = useRef(0);
+  const lastDirRef = useRef('up');
+  const dirAnchorYRef = useRef(0);
+  const rafLockedRef = useRef(false);
+  const hiddenRef = useRef(false);
+
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 12);
-    handleScroll();
+    const syncHeaderHiddenClass = (hidden) => {
+      hiddenRef.current = hidden;
+      setIsHeaderHidden(hidden);
+      document.documentElement.classList.toggle('mobile-header-hidden', hidden);
+    };
+
+    const updateOnScroll = () => {
+      rafLockedRef.current = false;
+      const currentY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+      const nextScrolled = currentY > 12;
+      setIsScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled));
+
+      // Desktop & tablet viewports always keep header visible
+      if (window.innerWidth >= 768 || mobileMenuOpen) {
+        if (hiddenRef.current) syncHeaderHiddenClass(false);
+        lastScrollYRef.current = currentY;
+        dirAnchorYRef.current = currentY;
+        return;
+      }
+
+      // Reveal cleanly near page top
+      if (currentY <= 24) {
+        if (hiddenRef.current) syncHeaderHiddenClass(false);
+        lastScrollYRef.current = currentY;
+        dirAnchorYRef.current = currentY;
+        lastDirRef.current = 'up';
+        return;
+      }
+
+      // Ignore elastic rubberband bounce at very bottom on iOS/Android
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (maxScroll > 0 && currentY >= maxScroll - 16) {
+        lastScrollYRef.current = currentY;
+        return;
+      }
+
+      const delta = currentY - lastScrollYRef.current;
+      if (Math.abs(delta) < 1) return;
+
+      const direction = delta > 0 ? 'down' : 'up';
+      if (direction !== lastDirRef.current) {
+        lastDirRef.current = direction;
+        dirAnchorYRef.current = lastScrollYRef.current;
+      }
+
+      const distanceInDir = Math.abs(currentY - dirAnchorYRef.current);
+
+      // Deadband prevents micro-jitter: hide after 14px downward past 84px; reveal after 8px upward
+      if (direction === 'down' && currentY > 84 && distanceInDir >= 14) {
+        if (!hiddenRef.current) syncHeaderHiddenClass(true);
+      } else if (direction === 'up' && distanceInDir >= 8) {
+        if (hiddenRef.current) syncHeaderHiddenClass(false);
+      }
+
+      lastScrollYRef.current = currentY;
+    };
+
+    const handleScroll = () => {
+      if (rafLockedRef.current) return;
+      rafLockedRef.current = true;
+      window.requestAnimationFrame(updateOnScroll);
+    };
+
+    const handleResize = () => {
+      if (window.innerWidth >= 768 && hiddenRef.current) {
+        syncHeaderHiddenClass(false);
+      }
+    };
+
+    lastScrollYRef.current = Math.max(0, window.scrollY || 0);
+    dirAnchorYRef.current = lastScrollYRef.current;
+    updateOnScroll();
+
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    window.addEventListener('resize', handleResize, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     const update = () => setCartCount(studioStore.getCartCount());
@@ -25,6 +107,11 @@ export default function Navbar({ onOpenCart }) {
 
   useEffect(() => {
     setMobileMenuOpen(false);
+    hiddenRef.current = false;
+    setIsHeaderHidden(false);
+    document.documentElement.classList.remove('mobile-header-hidden');
+    lastScrollYRef.current = 0;
+    dirAnchorYRef.current = 0;
   }, [location.pathname]);
 
   useEffect(() => {
@@ -48,7 +135,9 @@ export default function Navbar({ onOpenCart }) {
   return (
     <>
       <header
-        className={`fixed top-0 inset-x-0 z-40 transition-all duration-200 glass-nav border-b ${isScrolled ? 'border-[#E6E6E6] shadow-[0_6px_28px_rgba(15,23,43,0.06)]' : 'border-[#E6E6E6]/80'
+        className={`fixed top-0 inset-x-0 z-40 mobile-header-motion glass-nav border-b ${
+          isHeaderHidden && !mobileMenuOpen ? 'is-hidden-mobile' : ''
+        } ${isScrolled ? 'border-[#E6E6E6] shadow-[0_6px_28px_rgba(15,23,43,0.06)]' : 'border-[#E6E6E6]/80'
           }`}
       >
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 h-[68px] sm:h-[72px] flex items-center justify-between gap-4">
@@ -62,8 +151,7 @@ export default function Navbar({ onOpenCart }) {
                   to={link.path}
                   end={link.path === '/'}
                   className={({ isActive }) =>
-                    `relative py-1.5 text-[14px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
-                      isActive ? 'text-ink font-semibold' : 'text-inkMuted hover:text-ink'
+                    `relative py-1.5 text-[14px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${isActive ? 'text-ink font-semibold' : 'text-inkMuted hover:text-ink'
                     }`
                   }
                 >
@@ -76,9 +164,8 @@ export default function Navbar({ onOpenCart }) {
                         </span>
                       )}
                       <span
-                        className={`absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-ink transition-transform duration-200 origin-left ${
-                          isActive ? 'scale-x-100' : 'scale-x-0'
-                        }`}
+                        className={`absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-ink transition-transform duration-200 origin-left ${isActive ? 'scale-x-100' : 'scale-x-0'
+                          }`}
                       />
                     </>
                   )}

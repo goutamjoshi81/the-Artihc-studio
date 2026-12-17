@@ -90,7 +90,7 @@ export default function ShopPage({ onOpenCart, onAddedToBag }) {
       />
 
       {/* Frosted Glass Filter & Search Bar */}
-      <section id="shop-catalog" className="sticky top-[68px] sm:top-[72px] z-30 glass-nav border-b border-white/70">
+      <section id="shop-catalog" className="sticky top-[68px] sm:top-[72px] z-30 glass-nav mobile-sticky-sync border-b border-white/70">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
             {categories.map((cat) => {

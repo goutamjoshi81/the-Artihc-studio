@@ -56,7 +56,7 @@ export default function PortfolioPage() {
         }}
       />
 
-      <section id="portfolio-catalog" className="sticky top-[68px] sm:top-[72px] z-30 glass-nav border-b border-white/70">
+      <section id="portfolio-catalog" className="sticky top-[68px] sm:top-[72px] z-30 glass-nav mobile-sticky-sync border-b border-white/70">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
             {categories.map((cat) => {
