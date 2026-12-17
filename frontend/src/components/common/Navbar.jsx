@@ -48,8 +48,9 @@ export default function Navbar({ onOpenCart }) {
   return (
     <>
       <header
-        className={`fixed top-0 inset-x-0 z-40 transition-all duration-200 glass-nav border-b ${isScrolled ? 'border-[#E6E6E6] shadow-[0_6px_28px_rgba(15,23,43,0.06)]' : 'border-[#E6E6E6]/80'
-          }`}
+        className={`fixed top-0 inset-x-0 z-40 transition-all duration-200 glass-nav border-b ${
+          isScrolled ? 'border-[#E6E6E6] shadow-[0_6px_28px_rgba(15,23,43,0.06)]' : 'border-[#E6E6E6]/80'
+        }`}
       >
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 h-[68px] sm:h-[72px] flex items-center justify-between gap-2 sm:gap-4">
           <BrandLogo variant="dark" size="default" />
@@ -61,7 +62,8 @@ export default function Navbar({ onOpenCart }) {
                 to={link.path}
                 end={link.path === '/'}
                 className={({ isActive }) =>
-                  `relative py-1.5 text-[14px] font-medium inline-flex items-center gap-1.5 transition-colors ${isActive ? 'text-ink font-semibold' : 'text-inkMuted hover:text-ink'
+                  `relative py-1.5 text-[14px] font-medium inline-flex items-center gap-1.5 transition-colors ${
+                    isActive ? 'text-ink font-semibold' : 'text-inkMuted hover:text-ink'
                   }`
                 }
               >
@@ -74,8 +76,9 @@ export default function Navbar({ onOpenCart }) {
                       </span>
                     )}
                     <span
-                      className={`absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-ink transition-transform duration-200 origin-left ${isActive ? 'scale-x-100' : 'scale-x-0'
-                        }`}
+                      className={`absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-ink transition-transform duration-200 origin-left ${
+                        isActive ? 'scale-x-100' : 'scale-x-0'
+                      }`}
                     />
                   </>
                 )}
@@ -140,7 +143,6 @@ export default function Navbar({ onOpenCart }) {
             className="glass-glossy rounded-3xl p-4 overflow-hidden animate-reveal"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Specular glossy light sheen across top glass edge */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-white/45 to-transparent"
@@ -153,9 +155,10 @@ export default function Navbar({ onOpenCart }) {
                   to={link.path}
                   end={link.path === '/'}
                   className={({ isActive }) =>
-                    `py-3 px-3.5 rounded-2xl text-[15px] font-display flex items-center justify-between transition-all ${isActive
-                      ? 'bg-[#111111] text-white font-semibold shadow-md'
-                      : 'text-[#111111] font-medium hover:bg-white/50'
+                    `py-3 px-3.5 rounded-2xl text-[15px] font-display flex items-center justify-between transition-all ${
+                      isActive
+                        ? 'bg-[#111111] text-white font-semibold shadow-md'
+                        : 'text-[#111111] font-medium hover:bg-white/50'
                     }`
                   }
                 >
@@ -165,10 +168,11 @@ export default function Navbar({ onOpenCart }) {
                         <span>{link.label}</span>
                         {link.badge && (
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${isActive
-                              ? 'bg-[#13B75E] text-white'
-                              : 'bg-[#13B75E]/20 text-[#0A6E36]'
-                              }`}
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              isActive
+                                ? 'bg-[#13B75E] text-white'
+                                : 'bg-[#13B75E]/20 text-[#0A6E36]'
+                            }`}
                           >
                             {link.badge}
                           </span>
