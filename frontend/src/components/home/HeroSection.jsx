@@ -28,7 +28,7 @@ export default function HeroSection() {
 
   return (
     <section className="pt-[68px] sm:pt-[72px] bg-pure">
-      <div className="relative w-full min-h-[76dvh] sm:min-h-[80vh] lg:min-h-[85vh] flex flex-col justify-between overflow-hidden bg-midnight text-white">
+      <div className="hero-fit-screen relative w-full flex flex-col justify-between overflow-hidden bg-midnight text-white">
         {/* Background Slides */}
         <div className="absolute inset-0 z-0">
           {slides.map((slide, idx) => (
@@ -46,13 +46,13 @@ export default function HeroSection() {
         </div>
 
         {/* Main Content */}
-        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-12 sm:pt-24 pb-8 sm:pb-10 flex-1 flex flex-col justify-end">
+        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-10 sm:pt-20 pb-[calc(4.75rem+env(safe-area-inset-bottom))] sm:pb-12 flex-1 flex flex-col justify-end">
           <div key={current.id || current.title} className="max-w-2xl space-y-3 sm:space-y-4 animate-reveal">
             <span className="inline-block px-3.5 py-1 rounded-full bg-white/18 backdrop-blur-xl border border-white/35 text-xs sm:text-sm font-medium text-white shadow-[0_6px_20px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.45)]">
               {current.eyebrow}
             </span>
 
-            <h1 className="font-display text-[2.1rem] sm:text-6xl lg:text-[4.5rem] font-semibold leading-[1.06] sm:leading-[1.03] tracking-[-0.03em] text-white">
+            <h1 className="font-display text-[clamp(2rem,5.2vw,4.5rem)] font-semibold leading-[1.06] sm:leading-[1.03] tracking-[-0.03em] text-white">
               {current.title}
             </h1>
 

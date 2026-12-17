@@ -12,6 +12,7 @@ import {
 import { studioStore } from '../../data/store';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import ProductQuickViewModal from '../../components/common/ProductQuickViewModal';
+import PageHeroBanner from '../../components/common/PageHeroBanner';
 
 export default function ShopPage({ onOpenCart, onAddedToBag }) {
   usePageMeta(
@@ -69,44 +70,27 @@ export default function ShopPage({ onOpenCart, onAddedToBag }) {
   };
 
   return (
-    <main className="w-full pt-[72px] bg-white text-[#111111]">
-      {/* Clean Shop Banner */}
-      <section className="bg-[#F4F4F4] border-b border-[#E6E6E6] py-14 lg:py-20">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-          <div className="space-y-3 max-w-2xl">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#13B75E]/15 text-[#0D8A44] text-xs font-semibold">
-              Studio Shop
-            </span>
-            <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-[-0.025em] text-[#111111]">
-              Designer Wardrobes &amp; Home Appliances
-            </h1>
-            <p className="text-base text-[#666666] leading-relaxed">
-              Ready-to-fit designer wardrobes, quiet kitchen chimneys, built-in ovens, ceiling fans, and custom furniture for modern Indian homes.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={onOpenCart}
-              className="btn-kinetic btn-glossy-dark inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-semibold"
-            >
-              <ShoppingBag className="w-4 h-4" />
-              <span>View Cart</span>
-            </button>
-            <Link
-              to="/contact"
-              className="btn-kinetic glass-pill inline-flex items-center gap-2 px-5 py-3 rounded-full text-[#111111] text-xs font-semibold hover:border-[#111111]"
-            >
-              <span>Need Custom Size?</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
+    <main className="w-full bg-white text-[#111111]">
+      <PageHeroBanner
+        eyebrow="Studio Shop"
+        title="Designer Wardrobes & Home Appliances"
+        subtitle="Ready-to-fit designer wardrobes, quiet kitchen chimneys, built-in ovens, ceiling fans, and custom furniture for modern Indian homes."
+        image="/images/allay_gal3.jpg"
+        alt="Custom fluted glass and wood wardrobe by THE ARTIHC STUDIO"
+        scrollTargetId="shop-catalog"
+        primaryAction={{
+          label: 'View Cart',
+          icon: <ShoppingBag className="w-4 h-4" />,
+          onClick: onOpenCart
+        }}
+        secondaryAction={{
+          label: 'Need Custom Size?',
+          to: '/contact'
+        }}
+      />
 
       {/* Frosted Glass Filter & Search Bar */}
-      <section className="sticky top-[68px] sm:top-[72px] z-30 glass-nav border-b border-white/70">
+      <section id="shop-catalog" className="sticky top-[68px] sm:top-[72px] z-30 glass-nav border-b border-white/70">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
             {categories.map((cat) => {

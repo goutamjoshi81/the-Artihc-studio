@@ -92,72 +92,84 @@ export default function ShopHighlightSection({ onOpenCart, onAddedToBag }) {
   };
 
   return (
-    <section className="bg-white text-[#111111] py-14 sm:py-16 lg:py-24 overflow-hidden">
+    <section className="bg-white text-[#111111] py-12 sm:py-16 lg:py-20 overflow-hidden">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
-        {/* Bold Centered Statement */}
+        {/* Clean Unified Shop Header */}
         <Reveal>
-          <div className="text-center max-w-2xl mx-auto space-y-3 mb-10 sm:mb-12 lg:mb-14">
-            <h2 className="font-display text-3xl sm:text-5xl font-semibold tracking-[-0.025em] text-[#111111]">
-              Homes &amp; products, made simple.
-            </h2>
-            <p className="text-sm sm:text-lg text-[#666666]">
-              Custom designer wardrobes and quiet home appliances crafted for everyday living.
-            </p>
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6 sm:mb-7">
+            <div className="space-y-1.5 max-w-2xl">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0D8A44]">
+                Studio Shop
+              </div>
+              <h2 className="font-display text-2xl sm:text-4xl lg:text-[2.75rem] font-semibold tracking-[-0.025em] leading-[1.12] text-[#111111]">
+                Homes &amp; products, made simple.
+              </h2>
+              <p className="text-sm sm:text-base text-[#666666]">
+                Custom designer wardrobes and quiet home appliances crafted for everyday living.
+              </p>
+            </div>
+
+            <Link
+              to="/shop"
+              className="hidden lg:inline-flex items-center gap-2 text-xs font-semibold text-[#111111] hover:text-[#0D8A44] shrink-0"
+            >
+              <span>Explore Full Shop ({products.length})</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
         </Reveal>
 
-        {/* Lineup Header + Filter Tabs + Arrow Controls */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-7 sm:mb-8">
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-[#0D8A44]">
-              Shop Highlight
-            </div>
-            <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#111111] mt-1">
-              Studio Shop Lineup
-            </h3>
-            <p className="text-xs sm:text-sm text-[#666666] mt-1">
-              Showing 2 items in focus — swipe or tap arrows to animate through the rest.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between sm:justify-start gap-3">
-            <div className="inline-flex p-1 rounded-full bg-[#F4F4F4] border border-[#E6E6E6] overflow-x-auto max-w-full scrollbar-none">
-              {categories.map((t) => (
+        {/* Clean Single-Row Filter Pills + Right Arrow Controls */}
+        <div className="flex items-center justify-between gap-3 mb-6 sm:mb-7">
+          <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-1 min-w-0 flex-1">
+            {categories.map((t) => {
+              const label =
+                t.id === 'all'
+                  ? 'All'
+                  : t.id === 'wardrobes'
+                  ? 'Wardrobes'
+                  : t.id === 'appliances'
+                  ? 'Appliances'
+                  : t.id === 'furniture'
+                  ? 'Furniture'
+                  : t.label.replace(/^Designer\s+/i, '');
+              const isSelected = tab === t.id;
+              return (
                 <button
                   key={t.id}
                   type="button"
                   onClick={() => setTab(t.id)}
-                  className={`px-3.5 sm:px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
-                    tab === t.id
-                      ? 'bg-[#111111] text-white shadow-sm'
-                      : 'text-[#666666] hover:text-[#111111]'
+                  className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
+                    isSelected
+                      ? 'btn-glossy-dark'
+                      : 'bg-[#F4F4F4] border border-[#E6E6E6] text-[#555555] hover:border-[#111111]/40 hover:text-[#111111]'
                   }`}
                 >
-                  {t.id === 'all' ? 'All Items' : t.label.replace(/^Designer\s+/i, '')}
+                  {label}
                 </button>
-              ))}
-            </div>
+              );
+            })}
+          </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => scrollByCards(-1)}
-                disabled={!canPrev}
-                aria-label="Scroll shop items left"
-                className="glass-pill w-10 h-10 rounded-full flex items-center justify-center text-[#111111] disabled:opacity-35 hover:border-[#111111] transition-all"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollByCards(1)}
-                disabled={!canNext}
-                aria-label="Scroll shop items right"
-                className="glass-pill w-10 h-10 rounded-full flex items-center justify-center text-[#111111] disabled:opacity-35 hover:border-[#111111] transition-all"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
+          <div className="hidden sm:flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => scrollByCards(-1)}
+              disabled={!canPrev}
+              aria-label="Scroll shop items left"
+              className="glass-pill w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-[#111111] disabled:opacity-35 hover:border-[#111111] transition-all"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollByCards(1)}
+              disabled={!canNext}
+              aria-label="Scroll shop items right"
+              className="glass-pill w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-[#111111] disabled:opacity-35 hover:border-[#111111] transition-all"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
           </div>
         </div>
 
@@ -252,11 +264,10 @@ export default function ShopHighlightSection({ onOpenCart, onAddedToBag }) {
                     <button
                       type="button"
                       onClick={() => handleAdd(product)}
-                      className={`btn-kinetic flex-1 py-3 px-4 sm:px-5 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-2 ${
-                        isAdded
-                          ? 'bg-[#0D8A44] text-white shadow-md'
-                          : 'btn-glossy-dark'
-                      }`}
+                      className={`btn-kinetic flex-1 py-3 px-4 sm:px-5 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-2 ${isAdded
+                        ? 'bg-[#0D8A44] text-white shadow-md'
+                        : 'btn-glossy-dark'
+                        }`}
                     >
                       {isAdded ? (
                         <>
@@ -324,6 +335,26 @@ export default function ShopHighlightSection({ onOpenCart, onAddedToBag }) {
               <span className="text-xs font-medium text-[#666666] whitespace-nowrap tabular-nums">
                 {Math.min(products.length, activeIndex + 2)} / {products.length} items
               </span>
+              <div className="flex sm:hidden items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => scrollByCards(-1)}
+                  disabled={!canPrev}
+                  aria-label="Previous shop item"
+                  className="glass-pill w-8 h-8 rounded-full flex items-center justify-center text-[#111111] disabled:opacity-35"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollByCards(1)}
+                  disabled={!canNext}
+                  aria-label="Next shop item"
+                  className="glass-pill w-8 h-8 rounded-full flex items-center justify-center text-[#111111] disabled:opacity-35"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             <Link

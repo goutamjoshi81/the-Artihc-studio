@@ -455,6 +455,18 @@ p {
   }
 }
 
+.hero-fit-screen {
+  min-height: calc(100vh - 68px);
+  min-height: calc(100dvh - 68px);
+}
+
+@media (min-width: 640px) {
+  .hero-fit-screen {
+    min-height: calc(100vh - 72px);
+    min-height: calc(100dvh - 72px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   *,

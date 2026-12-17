@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, ChevronDown, CheckCircle2 } from 'lucide-react';
 import { studioStore } from '../../data/store';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import PageHeroBanner from '../../components/common/PageHeroBanner';
 
 export default function ServicesPage() {
   usePageMeta(
@@ -44,32 +45,25 @@ export default function ServicesPage() {
   ];
 
   return (
-    <main className="w-full pt-[72px] bg-pure text-ink">
-      <section className="bg-studioGrey border-b border-studioBorder py-14 lg:py-20">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-pure border border-studioBorder text-xs font-semibold text-ink">
-              Our Services
-            </span>
-            <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-[-0.025em]">
-              From your first plan to moving in
-            </h1>
-            <p className="text-base text-inkMuted leading-relaxed">
-              We handle home architecture, interior design, custom wardrobes, office setups, and complete site execution under one roof.
-            </p>
-          </div>
+    <main className="w-full bg-pure text-ink">
+      <PageHeroBanner
+        eyebrow="Our Services"
+        title="From your first plan to moving in"
+        subtitle="We handle home architecture, interior design, custom wardrobes, office setups, and complete site execution under one roof."
+        image="/images/service_millwork.jpg"
+        alt="Custom architectural woodwork and studio services"
+        scrollTargetId="services-catalog"
+        primaryAction={{
+          label: 'Book a Free Call',
+          to: '/contact'
+        }}
+        secondaryAction={{
+          label: 'See Completed Projects',
+          to: '/portfolio'
+        }}
+      />
 
-          <Link
-            to="/contact"
-            className="btn-kinetic inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-ink text-white text-xs font-semibold hover:bg-midnight self-start lg:self-auto"
-          >
-            <span>Book a Free Call</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </Link>
-        </div>
-      </section>
-
-      <section className="py-14 lg:py-20">
+      <section id="services-catalog" className="py-14 lg:py-20">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 space-y-4">
           {services.map((service, idx) => {
             const isOpen = openIndex === idx;

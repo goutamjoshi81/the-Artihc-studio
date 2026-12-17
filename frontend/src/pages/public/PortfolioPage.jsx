@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, LayoutGrid, List, MapPin } from 'lucide-react';
 import { studioStore } from '../../data/store';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import PageHeroBanner from '../../components/common/PageHeroBanner';
 
 export default function PortfolioPage() {
   usePageMeta(
@@ -37,27 +38,25 @@ export default function PortfolioPage() {
   };
 
   return (
-    <main className="w-full pt-[72px] bg-pure text-ink">
-      <section className="bg-studioGrey border-b border-studioBorder py-14 lg:py-20">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-pure border border-studioBorder text-xs font-semibold text-ink">
-              Our Projects
-            </span>
-            <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-[-0.025em]">
-              Homes, villas &amp; offices we designed
-            </h1>
-            <p className="text-base text-inkMuted leading-relaxed">
-              Take a look at real homes, apartments, and workplaces we completed across Bengaluru, Hyderabad, and Tirupati.
-            </p>
-          </div>
-          <div className="text-xs font-mono text-inkMuted">
-            {projects.length} completed projects
-          </div>
-        </div>
-      </section>
+    <main className="w-full bg-pure text-ink">
+      <PageHeroBanner
+        eyebrow={`Our Projects · ${projects.length} Completed`}
+        title="Homes, villas & offices we designed"
+        subtitle="Take a look at real homes, apartments, and workplaces we completed across Bengaluru, Hyderabad, and Tirupati."
+        image="/images/hero_villa.jpg"
+        alt="Completed modern architecture project by THE ARTIHC STUDIO"
+        scrollTargetId="portfolio-catalog"
+        primaryAction={{
+          label: 'Book a Free Call',
+          to: '/contact'
+        }}
+        secondaryAction={{
+          label: 'Explore Shop',
+          to: '/shop'
+        }}
+      />
 
-      <section className="sticky top-[68px] sm:top-[72px] z-30 glass-nav border-b border-white/70">
+      <section id="portfolio-catalog" className="sticky top-[68px] sm:top-[72px] z-30 glass-nav border-b border-white/70">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
             {categories.map((cat) => {

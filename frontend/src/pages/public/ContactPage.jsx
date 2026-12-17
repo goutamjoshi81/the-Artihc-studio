@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { ArrowRight, Phone, Mail, MapPin, MessageSquare, CheckCircle2 } from 'lucide-react';
 import { studioStore } from '../../data/store';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import PageHeroBanner from '../../components/common/PageHeroBanner';
 
 export default function ContactPage() {
   usePageMeta(
@@ -82,24 +83,29 @@ export default function ContactPage() {
   };
 
   return (
-    <main className="w-full pt-[72px] bg-pure text-ink">
-      <section className="bg-studioGrey border-b border-studioBorder py-14 lg:py-16">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="max-w-2xl space-y-3">
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-pure border border-studioBorder text-xs font-semibold">
-              Contact Us
-            </span>
-            <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-[-0.025em]">
-              Let’s talk about your home
-            </h1>
-            <p className="text-base text-inkMuted leading-relaxed">
-              Send us a quick message below or message us on WhatsApp. Our team will get back to you within one working day.
-            </p>
-          </div>
-        </div>
-      </section>
+    <main className="w-full bg-pure text-ink">
+      <PageHeroBanner
+        eyebrow="Contact Us"
+        title="Let’s talk about your home"
+        subtitle="Send us a quick message below or chat directly on WhatsApp. Our team replies within one working day."
+        image="/images/montique_gal2.jpg"
+        alt="Modern kitchen and interior design consultation"
+        scrollTargetId="contact-form-section"
+        primaryAction={{
+          label: 'Send a Message',
+          onClick: () => {
+            const el = document.getElementById('contact-form-section');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }}
+        secondaryAction={{
+          label: 'Chat on WhatsApp',
+          href: generateWhatsAppUrl(),
+          external: true
+        }}
+      />
 
-      <section className="py-14 lg:py-20">
+      <section id="contact-form-section" className="py-14 lg:py-20">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-5 space-y-5">
             <div className="p-7 rounded-3xl bg-midnight text-white space-y-4">

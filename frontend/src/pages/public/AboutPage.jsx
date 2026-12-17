@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, MapPin } from 'lucide-react';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import PageHeroBanner from '../../components/common/PageHeroBanner';
 
 export default function AboutPage() {
   usePageMeta(
@@ -50,34 +51,25 @@ export default function AboutPage() {
   ];
 
   return (
-    <main className="w-full pt-[72px] bg-pure text-ink">
-      <section className="bg-studioGrey border-b border-studioBorder py-14 lg:py-20">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-7 space-y-4">
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-pure border border-studioBorder text-xs font-semibold">
-              About Us
-            </span>
-            <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-[-0.025em]">
-              It all started with a plan on the wall.
-            </h1>
-            <p className="text-base sm:text-lg text-inkMuted leading-relaxed max-w-2xl">
-              Founded in 2018, THE ARTIHC STUDIO began with two founders and a love for thoughtful spaces. Today we design homes, offices, custom wardrobes, and modern living products across Bengaluru, Hyderabad, and Tirupati.
-            </p>
-          </div>
+    <main className="w-full bg-pure text-ink">
+      <PageHeroBanner
+        eyebrow="About Us · Est. 2018"
+        title="It all started with a plan on the wall."
+        subtitle="Founded in 2018, THE ARTIHC STUDIO designs homes, offices, custom wardrobes, and modern living products across Bengaluru, Hyderabad, and Tirupati."
+        image="/images/about_atelier.jpg"
+        alt="THE ARTIHC STUDIO interior architecture"
+        scrollTargetId="about-philosophy"
+        primaryAction={{
+          label: 'Explore Shop',
+          to: '/shop'
+        }}
+        secondaryAction={{
+          label: 'See Our Projects',
+          to: '/portfolio'
+        }}
+      />
 
-          <div className="lg:col-span-5">
-            <div className="rounded-3xl overflow-hidden border border-studioBorder aspect-[4/3] bg-pure">
-              <img
-                src="/images/about_atelier.jpg"
-                alt="THE ARTIHC STUDIO interior design"
-                className="w-full h-full object-cover"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-16 lg:py-20 border-b border-studioBorder">
+      <section id="about-philosophy" className="py-16 lg:py-20 border-b border-studioBorder">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-5 space-y-3">
             <span className="text-xs font-semibold uppercase tracking-wider text-inkMuted">

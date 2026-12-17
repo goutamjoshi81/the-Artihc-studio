@@ -73,14 +73,26 @@ export default function ProjectDetailPage() {
   }
 
   return (
-    <main className="w-full pt-[72px] bg-pure text-ink">
-      {/* Dark Midnight Header */}
-      <section className="bg-midnight text-white border-b border-white/10">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-10 lg:py-14 space-y-7">
+    <main className="w-full pt-[68px] sm:pt-[72px] bg-pure text-ink">
+      {/* Dynamic Full-Screen Architectural Project Hero */}
+      <section className="hero-fit-screen relative flex flex-col justify-between overflow-hidden bg-midnight text-white border-b border-white/10">
+        <div className="absolute inset-0 z-0">
+          <img
+            src={project.cover_image}
+            alt={project.title}
+            onError={(e) => {
+              e.currentTarget.src = '/images/allay_cover.jpg';
+            }}
+            className="w-full h-full object-cover object-center opacity-75"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0F172B]/95 via-[#0F172B]/45 to-[#0F172B]/55" />
+        </div>
+
+        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-8 pb-[calc(4.75rem+env(safe-area-inset-bottom))] sm:py-12 flex-1 flex flex-col justify-between gap-8">
           <div className="flex flex-wrap items-center justify-between gap-4 text-xs">
             <Link
               to="/portfolio"
-              className="inline-flex items-center gap-2 text-white/75 hover:text-white transition-colors"
+              className="glass-dark inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-white/90 hover:text-white transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>All Projects</span>
@@ -89,7 +101,7 @@ export default function ProjectDetailPage() {
             {nextProject && (
               <Link
                 to={`/portfolio/${nextProject.slug}`}
-                className="inline-flex items-center gap-2 text-white/75 hover:text-white transition-colors"
+                className="glass-dark inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-white/90 hover:text-white transition-colors"
               >
                 <span>Next: {nextProject.title}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -97,46 +109,36 @@ export default function ProjectDetailPage() {
             )}
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-end">
             <div className="lg:col-span-8 space-y-3">
-              <div className="inline-flex items-center gap-2 text-xs text-white/75">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs text-white/95">
                 <MapPin className="w-3.5 h-3.5" />
                 <span>{project.location} &middot; {project.type}</span>
               </div>
-              <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-[-0.025em]">
+              <h1 className="font-display text-[clamp(2rem,5vw,4rem)] font-semibold tracking-[-0.025em] leading-[1.06]">
                 {project.title}
               </h1>
-              <p className="text-base text-white/75 max-w-2xl leading-relaxed">
+              <p className="text-sm sm:text-lg text-white/85 max-w-2xl leading-relaxed">
                 {project.short_desc}
               </p>
             </div>
 
-            <div className="lg:col-span-4 flex lg:justify-end">
+            <div className="lg:col-span-4 flex flex-wrap lg:justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setLightboxIdx(0)}
+                className="btn-kinetic btn-glossy-glass inline-flex items-center gap-2 px-5 py-3.5 rounded-full text-xs font-semibold"
+              >
+                <Maximize2 className="w-3.5 h-3.5" />
+                <span>Zoom Photo</span>
+              </button>
               <Link
                 to={`/contact?project=${encodeURIComponent(project.title)}`}
-                className="btn-kinetic inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-pure text-ink text-xs font-semibold hover:bg-studioGrey"
+                className="btn-kinetic btn-glossy-light inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-xs font-semibold"
               >
                 <span>Ask About Similar Design</span>
                 <ArrowUpRight className="w-4 h-4" />
               </Link>
-            </div>
-          </div>
-
-          <div
-            onClick={() => setLightboxIdx(0)}
-            className="group relative aspect-[16/9] rounded-3xl overflow-hidden border border-white/15 cursor-pointer bg-ink"
-          >
-            <img
-              src={project.cover_image}
-              alt={project.title}
-              onError={(e) => {
-                e.currentTarget.src = '/images/allay_cover.jpg';
-              }}
-              className="media-zoom w-full h-full object-cover"
-            />
-            <div className="absolute bottom-4 right-4 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-midnight/85 backdrop-blur-md text-xs text-white border border-white/15">
-              <Maximize2 className="w-3.5 h-3.5" />
-              <span>Zoom Photo</span>
             </div>
           </div>
         </div>
