@@ -1,22 +1,34 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Phone, MapPin, Mail, MessageSquare, Check, ArrowRight, Shield } from 'lucide-react';
+import { ArrowRight, Phone, Mail, MapPin, MessageSquare, CheckCircle2 } from 'lucide-react';
 import { studioStore } from '../../data/store';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 export default function ContactPage() {
+  usePageMeta(
+    'Contact Us',
+    'Book a free call or visit THE ARTIHC STUDIO in Bengaluru, Hyderabad, or Tirupati.'
+  );
+
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const initialProject = searchParams.get('project') || '';
+  const initialService = searchParams.get('service') || '';
+  const initialLocation = searchParams.get('location') || 'Bengaluru';
+  const initialArea = searchParams.get('area') || '';
 
   const [formData, setFormData] = useState({
     name: '',
-    email: '',
     phone: '',
-    project_type: initialProject ? `Inquiry: ${initialProject}` : 'Private Residential Villa',
-    location: 'Hyderabad',
-    area: '7,500 SQ.FT',
-    budget: '₹3.5 Crore — ₹7.0 Crore',
-    message: ''
+    email: '',
+    project_type: initialProject || initialService || 'Home / Villa Design',
+    location: initialLocation,
+    area: initialArea || '2,000 – 5,000 sq. ft.',
+    budget: 'Let’s Discuss',
+    message: initialProject
+      ? `Hi, I would like to ask about a project like ${initialProject}.`
+      : '',
+    consent: true
   });
 
   const [submitted, setSubmitted] = useState(false);
@@ -27,371 +39,323 @@ export default function ContactPage() {
   }, []);
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    const { name, value, type, checked } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value
+    }));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!formData.consent) return;
     setIsSubmitting(true);
 
     setTimeout(() => {
-      studioStore.submitEnquiry(formData);
+      studioStore.submitEnquiry({
+        name: formData.name,
+        phone: formData.phone,
+        email: formData.email,
+        project_type: formData.project_type,
+        location: formData.location,
+        area: formData.area,
+        budget: formData.budget,
+        message: formData.message
+      });
       setIsSubmitting(false);
       setSubmitted(true);
-    }, 500);
+    }, 450);
   };
 
   const generateWhatsAppUrl = () => {
-    const text = `*New Studio Project Commission Enquiry*
-*Client Name:* ${formData.name || 'Private Patron'}
-*Phone:* ${formData.phone}
-*Email:* ${formData.email}
-*Typology:* ${formData.project_type}
-*Location:* ${formData.location}
-*Approx. Footprint:* ${formData.area}
-*Budget Tier:* ${formData.budget}
-*Message:* ${formData.message || 'I would like to schedule a private studio consultation with Principal Architects.'}`;
-    return `https://wa.me/918772289011?text=${encodeURIComponent(text)}`;
+    const text = `*New Enquiry — THE ARTIHC STUDIO*
+*Name:* ${formData.name || 'Not entered'}
+*Phone:* ${formData.phone || 'Not entered'}
+*Email:* ${formData.email || 'Not entered'}
+*Looking For:* ${formData.project_type}
+*City:* ${formData.location}
+*Approx. Size:* ${formData.area}
+*Budget:* ${formData.budget}
+*Message:* ${formData.message || 'Hi, I would like to book a call.'}`;
+
+    return `https://wa.me/917799392012?text=${encodeURIComponent(text)}`;
   };
 
   return (
-    <main className="w-full pt-28 bg-travertine">
-      {/* Editorial Header & Datum Marker */}
-      <section className="w-full px-6 lg:px-12 max-w-[1720px] mx-auto pt-6 pb-4">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-4 hairline-b">
-          <div className="space-y-3 max-w-4xl">
-            <div className="flex items-center gap-3">
-              <span className="font-sans text-[10px] text-bronze uppercase tracking-[0.22em] bg-atelierCream px-3 py-1 border border-stoneBorder font-semibold">
-                DATUM REF: TAS-PRV-2025/M
-              </span>
-              <span className="w-8 h-px bg-monolithNoir/20"></span>
-              <span className="font-sans text-[10px] text-monolithNoir/60 uppercase tracking-[0.22em]">
-                GET IN TOUCH
-              </span>
-            </div>
-            <h1 className="font-serif text-4xl sm:text-6xl font-light text-monolithNoir">
-              04 / CONTACT — Studio Offices &amp; Project Inquiries
-            </h1>
-          </div>
-
-          <div className="flex items-center gap-4 text-right">
-            <div className="flex flex-col">
-              <span className="font-sans text-[10px] text-monolithNoir/60 uppercase tracking-[0.22em]">
-                CYCLE 2025/2026 STATUS
-              </span>
-              <span className="font-sans text-[11px] text-monolithNoir uppercase tracking-[0.18em] font-bold">
-                04 OF 12 QUOTA SLOTS REMAINING
-              </span>
-            </div>
-            <div className="w-3 h-3 bg-bronze rounded-full animate-ping"></div>
-          </div>
-        </div>
-      </section>
-
-      {/* Hero Manifest & Annual Quota Banner */}
-      <section className="w-full px-6 lg:px-12 max-w-[1720px] mx-auto mb-16">
-        <div className="bg-atelierCream p-8 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center border border-stoneBorder">
-          <div className="lg:col-span-8 space-y-3">
-            <span className="font-sans text-[10px] text-bronze uppercase tracking-[0.2em] font-semibold">
-              THE DISCIPLINE OF SELECTIVITY
+    <main className="w-full pt-[72px] bg-pure text-ink">
+      <section className="bg-studioGrey border-b border-studioBorder py-14 lg:py-16">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+          <div className="max-w-2xl space-y-3">
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-pure border border-studioBorder text-xs font-semibold">
+              Contact Us
             </span>
-            <h2 className="font-serif text-2xl sm:text-3xl text-monolithNoir italic max-w-3xl leading-snug">
-              We accept a strictly restricted quota of 12 commissions annually across Tirupati, Bangalore, and Hyderabad.
-            </h2>
-            <p className="font-sans text-xs text-monolithNoir/70 max-w-2xl pt-2 font-light leading-relaxed">
-              Direct partnership with our principal architects ensuring uncompromising craft fidelity from initial soil test to final micro-joinery inspection.
+            <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-[-0.025em]">
+              Let’s talk about your home
+            </h1>
+            <p className="text-base text-inkMuted leading-relaxed">
+              Send us a quick message below or message us on WhatsApp. Our team will get back to you within one working day.
             </p>
           </div>
-
-          <div className="lg:col-span-4 flex flex-col justify-end lg:items-end">
-            <div className="bg-travertine p-6 space-y-2.5 w-full lg:max-w-xs border border-stoneBorder">
-              <div className="flex justify-between items-center text-monolithNoir/70 text-[10px] font-sans">
-                <span className="uppercase tracking-wider">ALLOCATION COMMITTED</span>
-                <span className="font-mono text-monolithNoir font-bold">66.6%</span>
-              </div>
-              <div className="w-full h-1.5 bg-atelierCream overflow-hidden border border-stoneBorder">
-                <div className="bg-monolithNoir h-full w-[66.6%]"></div>
-              </div>
-              <div className="flex justify-between items-center pt-1 text-monolithNoir/70 text-[10px] font-sans">
-                <span className="uppercase tracking-wider">Q3/Q4 COMMENCEMENTS</span>
-                <span className="text-bronze font-bold">8 RESERVED</span>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* Dual-Column Architectural Core */}
-      <section className="w-full px-6 lg:px-12 max-w-[1720px] mx-auto mb-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Left Column: The 3 Atelier Sanctums & Direct Liaisons */}
-          <div className="lg:col-span-5 flex flex-col space-y-8">
-            <div>
-              <span className="font-sans text-[10px] text-monolithNoir/50 uppercase tracking-[0.22em] block mb-1">
-                PHYSICAL ANCHORS
-              </span>
-              <h3 className="font-serif text-3xl text-monolithNoir font-normal">
-                The Atelier Sanctums
-              </h3>
-              <p className="font-sans text-xs text-monolithNoir/70 mt-2 font-light leading-relaxed">
-                Every studio maintains tactile sample archives, full-scale joinery prototypes, and stone block libraries cut from regional Andhra and Deccan quarries.
-              </p>
-            </div>
-
-            {/* Atelier 1: Tirupati */}
-            <div className="bg-atelierCream/60 p-6 space-y-3 border border-stoneBorder hover:bg-atelierCream transition-colors">
-              <div className="flex items-center justify-between">
-                <span className="font-sans text-[10px] text-bronze uppercase tracking-[0.22em]">
-                  13.6288° N • 79.4192° E
-                </span>
-                <span className="font-sans text-[9px] bg-travertine px-2 py-0.5 text-monolithNoir uppercase border border-stoneBorder">
-                  SANCTUM 01
-                </span>
+      <section className="py-14 lg:py-20">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div className="lg:col-span-5 space-y-5">
+            <div className="p-7 rounded-3xl bg-midnight text-white space-y-4">
+              <div className="text-xs font-semibold uppercase tracking-wider text-white/60">
+                Call or Email Us
               </div>
-              <h4 className="font-serif text-xl text-monolithNoir">Tirupati Studio</h4>
-              <p className="font-sans text-xs text-monolithNoir/70 font-light leading-relaxed">
-                Ridge Compound, 2nd Cross, Karakambadi Road, Tirupati, AP 517507
-              </p>
-              <div className="pt-2 space-y-1 text-xs font-sans">
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-monolithNoir/50 uppercase">HEAD OF STUDIO:</span>
-                  <span className="text-monolithNoir font-medium">Ar. V. Rao</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-monolithNoir/50 uppercase">SECURE DESK:</span>
-                  <a href="tel:+918772289011" className="text-monolithNoir hover:text-bronze underline underline-offset-4 decoration-bronze/40">
-                    +91 (0) 877 228 9011
-                  </a>
-                </div>
+              <div className="space-y-3 text-sm">
+                <a
+                  href="mailto:theartihcstudio@gmail.com"
+                  className="flex items-center gap-3 text-white/90 hover:text-white transition-colors"
+                >
+                  <Mail className="w-4 h-4 text-emeraldAccent shrink-0" />
+                  <span>theartihcstudio@gmail.com</span>
+                </a>
+                <a
+                  href="tel:+917799392012"
+                  className="flex items-center gap-3 text-white/90 hover:text-white transition-colors tabular-nums"
+                >
+                  <Phone className="w-4 h-4 text-emeraldAccent shrink-0" />
+                  <span>+91 77993 92012</span>
+                </a>
+                <a
+                  href="tel:+919705107683"
+                  className="flex items-center gap-3 text-white/90 hover:text-white transition-colors tabular-nums"
+                >
+                  <Phone className="w-4 h-4 text-emeraldAccent shrink-0" />
+                  <span>+91 97051 07683</span>
+                </a>
+                <a
+                  href="tel:+917032388422"
+                  className="flex items-center gap-3 text-white/90 hover:text-white transition-colors tabular-nums"
+                >
+                  <Phone className="w-4 h-4 text-emeraldAccent shrink-0" />
+                  <span>+91 70323 88422</span>
+                </a>
               </div>
             </div>
 
-            {/* Atelier 2: Bangalore */}
-            <div className="bg-atelierCream/60 p-6 space-y-3 border border-stoneBorder hover:bg-atelierCream transition-colors">
-              <div className="flex items-center justify-between">
-                <span className="font-sans text-[10px] text-bronze uppercase tracking-[0.22em]">
-                  12.9716° N • 77.5946° E
-                </span>
-                <span className="font-sans text-[9px] bg-travertine px-2 py-0.5 text-monolithNoir uppercase border border-stoneBorder">
-                  SANCTUM 02
-                </span>
-              </div>
-              <h4 className="font-serif text-xl text-monolithNoir">Bangalore Atelier</h4>
-              <p className="font-sans text-xs text-monolithNoir/70 font-light leading-relaxed">
-                100ft Road, 12th Main, Indiranagar, Bangalore, KA 560038
-              </p>
-              <div className="pt-2 space-y-1 text-xs font-sans">
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-monolithNoir/50 uppercase">HEAD OF STUDIO:</span>
-                  <span className="text-monolithNoir font-medium">Ar. Ananya Som</span>
+            <div className="space-y-3">
+              {[
+                { city: 'Bengaluru', address: 'HSR Layout & Indiranagar, Bengaluru' },
+                { city: 'Hyderabad', address: 'Jubilee Hills & Kokapet, Hyderabad' },
+                { city: 'Tirupati', address: 'Karakambadi Road, Tirupati' }
+              ].map((hub) => (
+                <div key={hub.city} className="p-5 rounded-2xl bg-studioGrey border border-studioBorder space-y-1">
+                  <div className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
+                    <MapPin className="w-4 h-4 text-ink" />
+                    <span>{hub.city}</span>
+                  </div>
+                  <p className="text-xs text-inkMuted">{hub.address}</p>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-monolithNoir/50 uppercase">SECURE DESK:</span>
-                  <a href="tel:+918041228890" className="text-monolithNoir hover:text-bronze underline underline-offset-4 decoration-bronze/40">
-                    +91 (0) 80 4122 8890
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            {/* Atelier 3: Hyderabad */}
-            <div className="bg-atelierCream/60 p-6 space-y-3 border border-stoneBorder hover:bg-atelierCream transition-colors">
-              <div className="flex items-center justify-between">
-                <span className="font-sans text-[10px] text-bronze uppercase tracking-[0.22em]">
-                  17.3850° N • 78.4867° E
-                </span>
-                <span className="font-sans text-[9px] bg-travertine px-2 py-0.5 text-monolithNoir uppercase border border-stoneBorder">
-                  SANCTUM 03
-                </span>
-              </div>
-              <h4 className="font-serif text-xl text-monolithNoir">Hyderabad Atelier</h4>
-              <p className="font-sans text-xs text-monolithNoir/70 font-light leading-relaxed">
-                Road No. 36, Jubilee Hills, Hyderabad, TS 500033
-              </p>
-              <div className="pt-2 space-y-1 text-xs font-sans">
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-monolithNoir/50 uppercase">HEAD OF STUDIO:</span>
-                  <span className="text-monolithNoir font-medium">Ar. Vikramaditya Som</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-monolithNoir/50 uppercase">SECURE DESK:</span>
-                  <a href="tel:+914067119002" className="text-monolithNoir hover:text-bronze underline underline-offset-4 decoration-bronze/40">
-                    +91 (0) 40 6711 9002
-                  </a>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
 
-          {/* Right Column: Private Commission Inquiry Console */}
-          <div className="lg:col-span-7 border border-monolithNoir bg-atelierCream/40 p-8 lg:p-12">
-            <div className="mb-8">
-              <span className="font-sans text-[10px] text-bronze uppercase tracking-[0.22em] font-semibold block mb-1">
-                DISCREET INITIATION
-              </span>
-              <h3 className="font-serif text-3xl text-monolithNoir font-light">
-                Project Commission Form
-              </h3>
-              <p className="font-sans text-xs text-monolithNoir/70 mt-1 font-light">
-                All submissions are encrypted and routed exclusively to the principal partners.
-              </p>
-            </div>
-
+          <div className="lg:col-span-7 p-6 sm:p-10 rounded-3xl bg-pure border border-studioBorder shadow-sm">
             {!submitted ? (
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label className="block text-[10px] uppercase tracking-wider text-monolithNoir/70 font-sans">
-                      Principal Name *
-                    </label>
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="space-y-1">
+                  <h2 className="font-display text-2xl font-semibold text-ink">
+                    Send Us a Message
+                  </h2>
+                  <p className="text-xs text-inkMuted">
+                    Fill in your details below and we will call you back.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="name" className="form-label">Your Name *</label>
                     <input
+                      id="name"
                       type="text"
                       name="name"
                       required
                       value={formData.name}
                       onChange={handleChange}
-                      placeholder="e.g. Srikanth Reddy"
-                      className="w-full p-4 border border-stoneBorder bg-travertine font-sans text-xs focus:outline-hidden focus:border-monolithNoir text-monolithNoir"
+                      placeholder="Full name"
+                      className="form-input"
                     />
                   </div>
-                  <div className="space-y-2">
-                    <label className="block text-[10px] uppercase tracking-wider text-monolithNoir/70 font-sans">
-                      Principal Email *
-                    </label>
+                  <div>
+                    <label htmlFor="phone" className="form-label">Phone / WhatsApp *</label>
                     <input
-                      type="email"
-                      name="email"
-                      required
-                      value={formData.email}
-                      onChange={handleChange}
-                      placeholder="e.g. srikanth@estate.com"
-                      className="w-full p-4 border border-stoneBorder bg-travertine font-sans text-xs focus:outline-hidden focus:border-monolithNoir text-monolithNoir"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label className="block text-[10px] uppercase tracking-wider text-monolithNoir/70 font-sans">
-                      Direct WhatsApp / Phone *
-                    </label>
-                    <input
+                      id="phone"
                       type="tel"
                       name="phone"
                       required
                       value={formData.phone}
                       onChange={handleChange}
                       placeholder="+91 98490 00000"
-                      className="w-full p-4 border border-stoneBorder bg-travertine font-sans text-xs focus:outline-hidden focus:border-monolithNoir text-monolithNoir"
+                      className="form-input"
                     />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="block text-[10px] uppercase tracking-wider text-monolithNoir/70 font-sans">
-                      Atelier Location
-                    </label>
-                    <select
-                      name="location"
-                      value={formData.location}
-                      onChange={handleChange}
-                      className="w-full p-4 border border-stoneBorder bg-travertine font-sans text-xs focus:outline-hidden focus:border-monolithNoir text-monolithNoir"
-                    >
-                      <option value="Hyderabad">Hyderabad Studio</option>
-                      <option value="Bangalore">Bangalore Atelier</option>
-                      <option value="Tirupati">Tirupati Sanctum</option>
-                    </select>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label className="block text-[10px] uppercase tracking-wider text-monolithNoir/70 font-sans">
-                      Spatial Typology
-                    </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="email" className="form-label">Email Address *</label>
+                    <input
+                      id="email"
+                      type="email"
+                      name="email"
+                      required
+                      value={formData.email}
+                      onChange={handleChange}
+                      placeholder="you@domain.com"
+                      className="form-input"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="location" className="form-label">Your City *</label>
+                    <input
+                      id="location"
+                      type="text"
+                      name="location"
+                      required
+                      value={formData.location}
+                      onChange={handleChange}
+                      placeholder="Bengaluru / Hyderabad / Tirupati"
+                      className="form-input"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label htmlFor="project_type" className="form-label">What Do You Need?</label>
                     <select
+                      id="project_type"
                       name="project_type"
                       value={formData.project_type}
                       onChange={handleChange}
-                      className="w-full p-4 border border-stoneBorder bg-travertine font-sans text-xs focus:outline-hidden focus:border-monolithNoir text-monolithNoir"
+                      className="form-select"
                     >
-                      <option value="Private Residential Villa">Private Residential Villa</option>
-                      <option value="Duplex Penthouse">Duplex Penthouse</option>
-                      <option value="Executive Workplace">Executive Workplace</option>
-                      <option value="Bespoke Hospitality">Bespoke Hospitality</option>
+                      <option value="Home / Villa Design">Home / Villa Design</option>
+                      <option value="Apartment Interiors">Apartment Interiors</option>
+                      <option value="Designer Wardrobes & Appliances">Designer Wardrobes &amp; Appliances</option>
+                      <option value="Office / Shop Design">Office / Shop Design</option>
+                      <option value="Complete Home Build">Complete Home Build</option>
                     </select>
                   </div>
-                  <div className="space-y-2">
-                    <label className="block text-[10px] uppercase tracking-wider text-monolithNoir/70 font-sans">
-                      Allocated Capital Tier
-                    </label>
+
+                  <div>
+                    <label htmlFor="area" className="form-label">Room / Home Size</label>
+                    <input
+                      id="area"
+                      type="text"
+                      name="area"
+                      value={formData.area}
+                      onChange={handleChange}
+                      placeholder="e.g. 2,500 sq. ft."
+                      className="form-input"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="budget" className="form-label">Budget (Optional)</label>
                     <select
+                      id="budget"
                       name="budget"
                       value={formData.budget}
                       onChange={handleChange}
-                      className="w-full p-4 border border-stoneBorder bg-travertine font-sans text-xs focus:outline-hidden focus:border-monolithNoir text-monolithNoir"
+                      className="form-select"
                     >
-                      <option value="₹2.0 Crore — ₹3.5 Crore">₹2.0 Crore — ₹3.5 Crore</option>
-                      <option value="₹3.5 Crore — ₹7.0 Crore">₹3.5 Crore — ₹7.0 Crore</option>
-                      <option value="₹7.0 Crore+ (Monumental Commission)">₹7.0 Crore+ (Monumental Commission)</option>
+                      <option value="Let’s Discuss">Let’s Discuss</option>
+                      <option value="Under ₹15 Lakh">Under ₹15 Lakh</option>
+                      <option value="₹15 Lakh – ₹50 Lakh">₹15 Lakh – ₹50 Lakh</option>
+                      <option value="₹50 Lakh – ₹1.5 Cr">₹50 Lakh – ₹1.5 Cr</option>
+                      <option value="₹1.5 Cr+">₹1.5 Cr+</option>
                     </select>
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <label className="block text-[10px] uppercase tracking-wider text-monolithNoir/70 font-sans">
-                    Spatial Brief &amp; Site Details
-                  </label>
+                <div>
+                  <label htmlFor="message" className="form-label">Your Message</label>
                   <textarea
+                    id="message"
                     name="message"
                     rows={4}
                     value={formData.message}
                     onChange={handleChange}
-                    placeholder="Outline your prospective property dimensions, architectural preferences, or immediate timeline..."
-                    className="w-full p-4 border border-stoneBorder bg-travertine font-sans text-xs focus:outline-hidden focus:border-monolithNoir text-monolithNoir"
-                  ></textarea>
+                    placeholder="Tell us what you are looking for or when you plan to start..."
+                    className="form-textarea"
+                  />
                 </div>
 
-                <div className="p-4 border border-stoneBorder bg-travertine flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                  <div className="text-xs font-sans text-monolithNoir/70">
-                    Need instant consultation with a principal?
-                  </div>
+                <label className="flex items-start gap-3 text-xs text-inkMuted cursor-pointer">
+                  <input
+                    type="checkbox"
+                    name="consent"
+                    required
+                    checked={formData.consent}
+                    onChange={handleChange}
+                    className="mt-0.5 accent-[#111111] w-4 h-4"
+                  />
+                  <span>
+                    I allow THE ARTIHC STUDIO to contact me on phone, email, or WhatsApp for this request.
+                  </span>
+                </label>
+
+                <div className="pt-2 flex flex-col sm:flex-row gap-3">
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="btn-kinetic flex-1 py-4 px-6 rounded-full bg-ink text-white text-xs font-semibold hover:bg-midnight disabled:opacity-60 flex items-center justify-center gap-2"
+                  >
+                    <span>{isSubmitting ? 'Sending...' : 'Send Message'}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+
                   <a
                     href={generateWhatsAppUrl()}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-[10px] uppercase tracking-wider font-medium text-bronze hover:underline"
+                    className="btn-kinetic py-4 px-6 rounded-full border border-studioBorder text-ink text-xs font-semibold hover:border-ink flex items-center justify-center gap-2"
                   >
-                    <MessageSquare className="w-3.5 h-3.5" />
-                    <span>Direct WhatsApp VIP Desk</span>
+                    <MessageSquare className="w-4 h-4 text-[#25D366]" />
+                    <span>Chat on WhatsApp</span>
                   </a>
                 </div>
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full py-4 bg-monolithNoir text-travertine text-[10px] tracking-[0.26em] uppercase font-sans hover:bg-bronze transition-colors flex items-center justify-center gap-3"
-                >
-                  <span>{isSubmitting ? 'Inscribing Commission...' : 'Dispatch Dossier to Principals'}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
               </form>
             ) : (
-              <div className="text-center py-12 space-y-4">
-                <div className="w-14 h-14 rounded-full bg-bronze/10 border border-bronze mx-auto flex items-center justify-center text-bronze">
-                  <Check className="w-7 h-7" />
+              <div className="py-12 text-center space-y-6 animate-reveal">
+                <div className="w-14 h-14 rounded-full bg-emeraldAccent/15 mx-auto flex items-center justify-center text-[#0D8A44]">
+                  <CheckCircle2 className="w-7 h-7" />
                 </div>
-                <h3 className="font-serif text-3xl text-monolithNoir font-light">
-                  Commission Inscribed Successfully
-                </h3>
-                <p className="font-sans text-xs text-monolithNoir/70 max-w-md mx-auto leading-relaxed">
-                  Your project dossier has been registered in the atelier archive. Principal Architect V. Rao will review your brief and reach out via phone/secure email within 24 business hours.
-                </p>
-                <div className="pt-4">
-                  <button
-                    onClick={() => setSubmitted(false)}
-                    className="px-6 py-2.5 border border-stoneBorder text-[10px] uppercase tracking-widest text-monolithNoir hover:border-bronze"
+
+                <div className="space-y-2">
+                  <h2 className="font-display text-3xl font-semibold text-ink">
+                    Message Received!
+                  </h2>
+                  <p className="text-sm text-inkMuted max-w-md mx-auto leading-relaxed">
+                    Thank you, {formData.name || 'friend'}. Our team will call or WhatsApp you shortly regarding{' '}
+                    <strong className="text-ink">{formData.project_type}</strong> in{' '}
+                    <strong className="text-ink">{formData.location}</strong>.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap justify-center gap-3 pt-2">
+                  <a
+                    href={generateWhatsAppUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-kinetic inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#25D366] text-white text-xs font-semibold hover:brightness-95"
                   >
-                    Submit Another Commission
+                    <MessageSquare className="w-4 h-4" />
+                    <span>Open WhatsApp Chat</span>
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={() => setSubmitted(false)}
+                    className="btn-kinetic px-6 py-3.5 rounded-full border border-studioBorder text-xs font-semibold text-ink hover:border-ink"
+                  >
+                    Send Another Message
                   </button>
                 </div>
               </div>

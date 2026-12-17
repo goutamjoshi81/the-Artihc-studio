@@ -1,205 +1,85 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Layers, SunMedium, Compass, Sparkles } from 'lucide-react';
-import SectionHeader from '../common/SectionHeader';
+import { ArrowUpRight } from 'lucide-react';
 
 export default function ManifestoSection() {
-  const pillars = [
-    {
-      icon: <Compass size={22} color="var(--bronze)" />,
-      numeral: '01',
-      title: 'Volumetric Proportion',
-      desc: 'We organize space through disciplined structural axes and natural sightlines, allowing light and air to sculpt the spatial experience before interior furnishings are considered.'
-    },
-    {
-      icon: <Layers size={22} color="var(--bronze)" />,
-      numeral: '02',
-      title: 'Honest Materiality',
-      desc: 'Our tactile palette celebrates authentic materials—honed Navona travertine, quarter-sawn fumed oak, patinated architectural bronze, and breathable lime wash plasters.'
-    },
-    {
-      icon: <SunMedium size={22} color="var(--bronze)" />,
-      numeral: '03',
-      title: 'Light as an Element',
-      desc: 'Natural daylight is treated as a core architectural building material. We sculpt openings and conceal ambient fixtures to create atmospheric warmth that shifts throughout the day.'
-    },
-    {
-      icon: <Sparkles size={22} color="var(--bronze)" />,
-      numeral: '04',
-      title: 'Turnkey Craftsmanship',
-      desc: 'Uncompromising execution from initial site zoning to bespoke millwork fabrication and white-glove handover across Tirupati, Bangalore, and Hyderabad.'
-    }
-  ];
-
   return (
-    <section 
-      className="section"
-      style={{
-        backgroundColor: 'var(--atelier-white)',
-        borderBottom: '1px solid var(--stone-border)'
-      }}
-    >
-      <div className="container">
-        <SectionHeader
-          numeral="II"
-          tag="STUDIO MANIFESTO"
-          title="Architecture begins when two bricks are put together carefully."
-          description="At THE ARTIHC STUDIO, we believe an interior is not mere decoration. It is an enduring spatial sanctuary that shapes how one lives, reflects, and connects."
-          action={
-            <Link to="/about" className="btn btn-outline">
-              <span>Read Studio Story</span>
-              <ArrowUpRight size={14} />
-            </Link>
-          }
-        />
-
-        {/* 4 Architectural Pillars Grid */}
-        <div 
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: '2px',
-            backgroundColor: 'var(--stone-border)',
-            border: '1px solid var(--stone-border)',
-            borderRadius: '2px',
-            overflow: 'hidden'
-          }}
-        >
-          {pillars.map((pillar) => (
-            <div
-              key={pillar.numeral}
-              style={{
-                backgroundColor: 'var(--atelier-white)',
-                padding: 'clamp(2rem, 3.5vw, 3rem)',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                transition: 'all 0.35s var(--ease-editorial)',
-                position: 'relative',
-                overflow: 'hidden'
-              }}
-              className="group spotlight-card"
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#FAF8F5';
-                const line = e.currentTarget.querySelector('.pillar-accent-line');
-                if (line) line.style.transform = 'scaleX(1)';
-                const icon = e.currentTarget.querySelector('.pillar-icon');
-                if (icon) icon.style.transform = 'scale(1.08)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = 'var(--atelier-white)';
-                const line = e.currentTarget.querySelector('.pillar-accent-line');
-                if (line) line.style.transform = 'scaleX(0)';
-                const icon = e.currentTarget.querySelector('.pillar-icon');
-                if (icon) icon.style.transform = 'scale(1)';
-              }}
-            >
-              <div>
-                <div 
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    marginBottom: '2rem'
-                  }}
-                >
-                  <div 
-                    className="pillar-icon"
-                    style={{
-                      width: '44px',
-                      height: '44px',
-                      borderRadius: '2px',
-                      backgroundColor: 'rgba(168, 134, 93, 0.08)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      transition: 'transform 0.3s var(--ease-spring)'
-                    }}
-                  >
-                    {pillar.icon}
-                  </div>
-                  <span 
-                    style={{
-                      fontFamily: "var(--font-heading, sans-serif)",
-                      fontSize: '0.72rem',
-                      letterSpacing: '0.15em',
-                      color: 'var(--muted)',
-                      fontWeight: 600,
-                      fontVariantNumeric: 'tabular-nums'
-                    }}
-                  >
-                    {pillar.numeral}
-                  </span>
-                </div>
-
-                <h3 
-                  style={{
-                    fontFamily: "var(--font-heading, sans-serif)",
-                    fontSize: '1.25rem',
-                    fontWeight: 600,
-                    marginBottom: '0.85rem',
-                    color: 'var(--noir)',
-                    textWrap: 'balance'
-                  }}
-                >
-                  {pillar.title}
-                </h3>
-
-                <p 
-                  style={{
-                    fontFamily: "var(--font-sans, sans-serif)",
-                    fontSize: '0.9rem',
-                    lineHeight: 1.7,
-                    color: 'var(--muted)',
-                    fontWeight: 300
-                  }}
-                >
-                  {pillar.desc}
-                </p>
-              </div>
-
-              <div 
-                style={{
-                  marginTop: '2rem',
-                  paddingTop: '1rem',
-                  borderTop: '1px solid var(--stone-border)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.5rem'
-                }}
-              >
-                <span className="tech-dot" />
-                <span 
-                  style={{
-                    fontFamily: "var(--font-sans, sans-serif)",
-                    fontSize: '0.62rem',
-                    letterSpacing: '0.18em',
-                    textTransform: 'uppercase',
-                    color: 'var(--muted-light)'
-                  }}
-                >
-                  CORE DISCIPLINE
-                </span>
-              </div>
-
-              {/* Subtle Bronze Accent Indicator Bar */}
-              <div 
-                className="pillar-accent-line"
-                style={{
-                  position: 'absolute',
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  height: '2.5px',
-                  backgroundColor: 'var(--bronze)',
-                  boxShadow: '0 0 10px var(--bronze-glow)',
-                  transform: 'scaleX(0)',
-                  transformOrigin: 'left',
-                  transition: 'transform 0.4s var(--ease-editorial)'
-                }}
+    <section className="bg-travertine text-obsidian py-20 lg:py-28 border-b border-black/10">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          {/* Left: Visual Diptych */}
+          <div className="lg:col-span-6 grid grid-cols-12 gap-4 items-end">
+            <div className="col-span-7 rounded-xl overflow-hidden border border-black/10 bg-white aspect-[4/5]">
+              <img
+                src="/images/about_atelier.jpg"
+                alt="THE ARTIHC STUDIO interior design detailing"
+                className="w-full h-full object-cover"
+                loading="lazy"
               />
             </div>
-          ))}
+            <div className="col-span-5 space-y-4">
+              <div className="rounded-xl overflow-hidden border border-black/10 bg-white aspect-[3/4]">
+                <img
+                  src="/images/allay_gal4.jpg"
+                  alt="Warm wood and stone materiality"
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+              </div>
+              <div className="p-5 rounded-xl bg-obsidian text-limestone">
+                <div className="font-mono text-2xl font-medium text-brassLight tabular-nums">Est. 2018</div>
+                <p className="text-xs text-limestone/65 mt-1">
+                  Started with a single plan on the wall; built into a multi-city studio.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Right: Editorial Story & Philosophy */}
+          <div className="lg:col-span-6 space-y-7 lg:pl-6">
+            <div className="space-y-3">
+              <span className="text-xs font-mono uppercase tracking-widest text-brassDark font-medium">
+                Studio Ethos
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-medium tracking-[-0.025em] text-obsidian">
+                Every brief is personal. Every detail is tactile.
+              </h2>
+            </div>
+
+            <blockquote className="font-serif italic text-xl sm:text-2xl text-obsidian/85 leading-relaxed pl-5 border-l-2 border-brass">
+              “It all started with a plan on the wall. From that first drawing, our mission has been simple: listen deeply to each client’s brief and craft spaces that feel uniquely theirs.”
+            </blockquote>
+
+            <p className="text-base text-obsidian/70 leading-relaxed">
+              Founded in 2018, THE ARTIHC STUDIO blends structural clarity with hands-on material honesty—pairing rich mahogany, fluted oak, natural travertine, and custom lighting into environments that age gracefully and invite calm living.
+            </p>
+
+            {/* Clean Studio Metrics */}
+            <div className="grid grid-cols-3 gap-4 pt-4 border-t border-black/10">
+              <div>
+                <div className="font-display text-2xl sm:text-3xl font-medium text-obsidian tabular-nums">3</div>
+                <div className="text-xs text-obsidian/60 mt-0.5">South India Cities</div>
+              </div>
+              <div>
+                <div className="font-display text-2xl sm:text-3xl font-medium text-obsidian tabular-nums">360°</div>
+                <div className="text-xs text-obsidian/60 mt-0.5">Concept to Turnkey</div>
+              </div>
+              <div>
+                <div className="font-display text-2xl sm:text-3xl font-medium text-obsidian tabular-nums">100%</div>
+                <div className="text-xs text-obsidian/60 mt-0.5">Bespoke Joinery</div>
+              </div>
+            </div>
+
+            <div className="pt-2">
+              <Link
+                to="/about"
+                className="btn-kinetic inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-obsidian text-limestone text-xs font-semibold hover:bg-brass hover:text-obsidian"
+              >
+                <span>Read Our Story</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </section>

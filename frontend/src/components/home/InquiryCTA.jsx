@@ -1,140 +1,87 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Phone } from 'lucide-react';
+import { ArrowRight, MessageSquare, Ruler, ShieldCheck, MapPin } from 'lucide-react';
+import Reveal from '../common/Reveal';
 
 export default function InquiryCTA() {
   return (
-    <section 
-      style={{
-        backgroundColor: 'var(--noir)',
-        color: '#FFFFFF',
-        padding: 'clamp(4.5rem, 8vw, 8rem) 0',
-        position: 'relative',
-        overflow: 'hidden'
-      }}
-    >
-      <div 
-        style={{
-          position: 'absolute',
-          inset: 0,
-          backgroundImage: 'linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px)',
-          backgroundSize: '40px 40px',
-          opacity: 0.5,
-          pointerEvents: 'none'
-        }}
-      />
-
-      {/* Center Ambient Bronze Glow */}
-      <div 
-        style={{
-          position: 'absolute',
-          top: '50%',
-          left: '50%',
-          transform: 'translate(-50%, -50%)',
-          width: '700px',
-          height: '500px',
-          background: 'radial-gradient(ellipse 60% 50% at 50% 50%, rgba(168, 134, 93, 0.18) 0%, transparent 70%)',
-          pointerEvents: 'none',
-          filter: 'blur(30px)'
-        }}
-      />
-
-      <div className="container" style={{ position: 'relative', zIndex: 2 }}>
-        <div style={{ maxWidth: '920px', margin: '0 auto', textAlign: 'center' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.65rem', marginBottom: '1.25rem' }}>
-            <span className="tech-dot" />
-            <span 
-              style={{
-                fontFamily: "var(--font-heading, sans-serif)",
-                fontSize: '0.72rem',
-                letterSpacing: '0.22em',
-                textTransform: 'uppercase',
-                color: 'var(--bronze-light)',
-                fontWeight: 600
-              }}
-            >
-              COMMISSION INQUIRIES &bull; 2025–2026 CALENDAR
+    <section className="bg-pure text-ink py-16 lg:py-22 border-t border-studioBorder">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+        <Reveal>
+          <div className="max-w-2xl space-y-2 mb-10">
+            <span className="text-xs font-semibold uppercase tracking-wider text-inkMuted">
+              How We Help
             </span>
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.02em]">
+              Simple from start to finish
+            </h2>
+            <p className="text-sm sm:text-base text-inkMuted">
+              Whether you need a complete home interior, a custom wardrobe, or built-in appliances, our team takes care of everything.
+            </p>
+          </div>
+        </Reveal>
+
+        {/* Simple Energy Support-Style 3-Card Row */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="p-7 rounded-3xl bg-studioGrey border border-studioBorder flex flex-col justify-between gap-6">
+            <div className="space-y-3">
+              <div className="w-10 h-10 rounded-full bg-pure border border-studioBorder flex items-center justify-center">
+                <Ruler className="w-4 h-4 text-ink" />
+              </div>
+              <h3 className="font-display text-xl font-semibold">Free Home Visit</h3>
+              <p className="text-sm text-inkMuted leading-relaxed">
+                Our team visits your home, measures every room, and helps plan layouts before you decide.
+              </p>
+            </div>
+            <Link
+              to="/contact"
+              className="btn-kinetic btn-glossy-dark inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full text-xs font-semibold self-start"
+            >
+              <span>Book a Free Call</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
 
-          <h2 
-            style={{
-              fontFamily: "var(--font-display, serif)",
-              fontSize: 'clamp(2.4rem, 5.5vw, 4.8rem)',
-              fontWeight: 400,
-              lineHeight: 1.1,
-              letterSpacing: '-0.015em',
-              marginBottom: '1.5rem',
-              color: '#FFFFFF',
-              textWrap: 'balance'
-            }}
-          >
-            Ready to shape your <em>architectural sanctuary</em>?
-          </h2>
-
-          <p 
-            style={{
-              fontFamily: "var(--font-sans, sans-serif)",
-              fontSize: 'clamp(1rem, 1.3vw, 1.2rem)',
-              lineHeight: 1.7,
-              color: 'rgba(255, 255, 255, 0.7)',
-              fontWeight: 300,
-              maxWidth: '640px',
-              margin: '0 auto 2.5rem'
-            }}
-          >
-            We take on a limited number of residential and commercial commissions each year to ensure uncompromising spatial rigor and artisan oversight.
-          </p>
-
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '1.25rem', flexWrap: 'wrap' }}>
-            <Link 
-              to="/contact" 
-              className="btn btn-primary"
-              style={{ 
-                backgroundColor: 'var(--bronze)', 
-                borderColor: 'var(--bronze)', 
-                color: '#FFFFFF',
-                padding: '1.1rem 2.25rem',
-                fontSize: '0.85rem'
-              }}
+          <div className="p-7 rounded-3xl bg-studioGrey border border-studioBorder flex flex-col justify-between gap-6">
+            <div className="space-y-3">
+              <div className="w-10 h-10 rounded-full bg-pure border border-studioBorder flex items-center justify-center">
+                <ShieldCheck className="w-4 h-4 text-ink" />
+              </div>
+              <h3 className="font-display text-xl font-semibold">Clean Setup &amp; Support</h3>
+              <p className="text-sm text-inkMuted leading-relaxed">
+                Direct WhatsApp support, clean delivery, and warranty care on all wardrobes and appliances.
+              </p>
+            </div>
+            <a
+              href={`https://wa.me/917799392012?text=${encodeURIComponent(
+                'Hello THE ARTIHC STUDIO, I would like to ask about home design or shop products.'
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-kinetic glass-pill inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full text-ink text-xs font-semibold self-start hover:border-ink"
             >
-              <span>Initiate Project Commission</span>
-              <ArrowUpRight size={16} />
-            </Link>
-
-            <a 
-              href="tel:+917799392012"
-              className="btn btn-outline-white"
-              style={{ padding: '1.1rem 2rem', fontSize: '0.85rem' }}
-            >
-              <Phone size={15} />
-              <span>Direct Studio Dial</span>
+              <MessageSquare className="w-3.5 h-3.5 text-[#25D366]" />
+              <span>Chat on WhatsApp</span>
             </a>
           </div>
 
-          {/* Location Footprint Indicator */}
-          <div 
-            style={{
-              marginTop: '3.5rem',
-              paddingTop: '2rem',
-              borderTop: '1px solid rgba(255, 255, 255, 0.1)',
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              gap: '2rem',
-              flexWrap: 'wrap',
-              fontSize: '0.72rem',
-              fontFamily: 'var(--font-heading)',
-              letterSpacing: '0.18em',
-              color: 'rgba(255, 255, 255, 0.5)',
-              textTransform: 'uppercase'
-            }}
-          >
-            <span>TIRUPATI ATELIER</span>
-            <span>&bull;</span>
-            <span>BANGALORE STUDIO</span>
-            <span>&bull;</span>
-            <span>HYDERABAD ENCLAVE</span>
+          <div className="p-7 rounded-3xl bg-midnight text-white flex flex-col justify-between gap-6">
+            <div className="space-y-3">
+              <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
+                <MapPin className="w-4 h-4 text-white" />
+              </div>
+              <h3 className="font-display text-xl font-semibold">3 Cities in South India</h3>
+              <p className="text-sm text-white/70 leading-relaxed">
+                Serving homes and businesses across Bengaluru, Hyderabad, and Tirupati since 2018.
+              </p>
+            </div>
+            <Link
+              to="/services"
+              className="btn-kinetic btn-glossy-light inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full text-xs font-semibold self-start"
+            >
+              <span>See All Services</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
         </div>
       </div>

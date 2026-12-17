@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
 import { NavLink, useNavigate, Link } from 'react-router-dom';
-import { 
-  LayoutDashboard, 
-  FolderKanban, 
-  Wrench, 
-  Inbox, 
-  BarChart3, 
-  LogOut, 
+import {
+  LayoutDashboard,
+  FolderKanban,
+  Wrench,
+  Inbox,
+  BarChart3,
+  LogOut,
   ExternalLink,
   Menu,
   X,
-  ShieldCheck
+  ShieldCheck,
+  ShoppingBag,
+  Image as ImageIcon
 } from 'lucide-react';
 import BrandLogo from '../common/BrandLogo';
 import { studioStore } from '../../data/store';
@@ -26,6 +28,8 @@ export default function AdminLayout({ children, activeTab = 'dashboard' }) {
 
   const navItems = [
     { label: 'Executive Dashboard', path: '/admin', icon: <LayoutDashboard size={18} /> },
+    { label: 'Hero Banners & Photos', path: '/admin/hero', icon: <ImageIcon size={18} /> },
+    { label: 'Shop & Categories', path: '/admin/shop', icon: <ShoppingBag size={18} /> },
     { label: 'Portfolio CMS', path: '/admin/portfolio', icon: <FolderKanban size={18} /> },
     { label: 'Services CMS', path: '/admin/services', icon: <Wrench size={18} /> },
     { label: 'Client Enquiries', path: '/admin/enquiries', icon: <Inbox size={18} /> },
@@ -34,15 +38,25 @@ export default function AdminLayout({ children, activeTab = 'dashboard' }) {
 
   return (
     <div className="admin-shell">
+      {mobileSidebarOpen && (
+        <div
+          onClick={() => setMobileSidebarOpen(false)}
+          className="fixed inset-0 z-40 bg-black/45 backdrop-blur-sm lg:hidden"
+          aria-hidden="true"
+        />
+      )}
+
       {/* Sidebar Navigation */}
       <aside className={`admin-sidebar ${mobileSidebarOpen ? 'open' : ''}`}>
         {/* Brand Header */}
-        <div style={{ padding: '1.75rem 1.5rem', borderBottom: '1px solid #1F2937', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ padding: '1.5rem', borderBottom: '1px solid #1F2937', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
           <BrandLogo variant="light" size="small" />
-          <button 
+          <button
+            type="button"
             onClick={() => setMobileSidebarOpen(false)}
-            style={{ color: '#9CA3AF', display: 'none' }}
-            className="lg:hidden"
+            aria-label="Close sidebar menu"
+            style={{ color: '#D1D5DB', padding: '0.4rem' }}
+            className="lg:hidden rounded-md hover:bg-white/10"
           >
             <X size={20} />
           </button>
@@ -125,7 +139,7 @@ export default function AdminLayout({ children, activeTab = 'dashboard' }) {
       {/* Main Admin Content Area */}
       <div className="admin-content">
         {/* Top Minimal Admin Bar */}
-        <header 
+        <header
           style={{
             backgroundColor: '#FFFFFF',
             border: '1px solid #E5E7EB',
@@ -156,7 +170,7 @@ export default function AdminLayout({ children, activeTab = 'dashboard' }) {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <span 
+            <span
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',

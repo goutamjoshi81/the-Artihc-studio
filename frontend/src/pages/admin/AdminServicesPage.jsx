@@ -100,7 +100,7 @@ export default function AdminServicesPage() {
         </button>
       </div>
 
-      <div style={{ backgroundColor: '#FFFFFF', borderRadius: '6px', border: '1px solid #E5E7EB', overflow: 'hidden' }}>
+      <div style={{ backgroundColor: '#FFFFFF', borderRadius: '6px', border: '1px solid #E5E7EB', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
           <thead>
             <tr style={{ backgroundColor: '#F9FAFB', borderBottom: '1px solid #E5E7EB', color: '#4B5563', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>

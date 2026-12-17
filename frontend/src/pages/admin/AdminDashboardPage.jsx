@@ -11,7 +11,9 @@ import {
   Plus,
   Activity,
   Eye,
-  MessageSquare
+  MessageSquare,
+  ShoppingBag,
+  Image as ImageIcon
 } from 'lucide-react';
 import AdminLayout from '../../components/admin/AdminLayout';
 import { studioStore } from '../../data/store';
@@ -130,9 +132,27 @@ export default function AdminDashboardPage() {
         }}
       >
         <Link 
-          to="/admin/portfolio" 
+          to="/admin/hero" 
           className="btn btn-primary"
           style={{ backgroundColor: '#111827', borderColor: '#111827', color: '#FFFFFF', borderRadius: '4px', padding: '0.75rem 1.25rem', fontSize: '0.82rem' }}
+        >
+          <ImageIcon size={15} />
+          <span>Edit Hero Banner Photos</span>
+        </Link>
+
+        <Link 
+          to="/admin/shop" 
+          className="btn btn-outline"
+          style={{ borderColor: '#D1D5DB', borderRadius: '4px', padding: '0.75rem 1.25rem', fontSize: '0.82rem' }}
+        >
+          <ShoppingBag size={15} />
+          <span>Manage Shop &amp; Categories</span>
+        </Link>
+
+        <Link 
+          to="/admin/portfolio" 
+          className="btn btn-outline"
+          style={{ borderColor: '#D1D5DB', borderRadius: '4px', padding: '0.75rem 1.25rem', fontSize: '0.82rem' }}
         >
           <Plus size={15} />
           <span>Manage Portfolio Projects</span>

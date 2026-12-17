@@ -1,130 +1,150 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
-import SectionHeader from '../common/SectionHeader';
+import { ArrowUpRight, CheckCircle2, Layers } from 'lucide-react';
 import { studioStore } from '../../data/store';
 
 export default function DisciplinesPreview() {
-  const [services, setServices] = React.useState([]);
+  const [services, setServices] = useState([]);
+  const [activeIndex, setActiveIndex] = useState(0);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const update = () => {
-      setServices(studioStore.getServices().slice(0, 4));
+      setServices(studioStore.getServices());
     };
     update();
     return studioStore.subscribe(update);
   }, []);
 
+  const activeService = services[activeIndex] || services[0];
+
+  if (!activeService) return null;
+
   return (
-    <section 
-      className="section"
-      style={{
-        backgroundColor: 'var(--travertine)',
-        borderBottom: '1px solid var(--stone-border)'
-      }}
-    >
-      <div className="container">
-        <SectionHeader
-          numeral="IV"
-          tag="STUDIO DISCIPLINES"
-          title="Architectural &amp; Spatial Offerings"
-          description="A rigorous methodology spanning initial site planning through bespoke joinery and turnkey completion."
-          action={
-            <Link to="/services" className="btn btn-outline">
-              <span>Explore All Disciplines</span>
-              <ArrowUpRight size={14} />
-            </Link>
-          }
-        />
+    <section className="bg-obsidian text-limestone py-20 lg:py-28 border-b border-white/10">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+        {/* Header */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
+          <div className="max-w-2xl space-y-3">
+            <span className="text-xs font-mono uppercase tracking-widest text-brass">
+              Integrated Capabilities
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-medium tracking-[-0.025em] text-limestone">
+              Purposeful craft, from structural plan to custom joinery.
+            </h2>
+          </div>
 
-        {/* Disciplines Accordion / Grid */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1px', backgroundColor: 'var(--stone-border)', border: '1px solid var(--stone-border)', borderRadius: '2px', overflow: 'hidden' }}>
-          {services.map((service, index) => (
-            <div
-              key={service.id}
-              style={{
-                backgroundColor: 'var(--atelier-white)',
-                padding: 'clamp(2rem, 3.5vw, 3rem)',
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-                gap: '2rem',
-                alignItems: 'center',
-                transition: 'all 0.35s var(--ease-editorial)',
-                borderLeft: '3px solid transparent'
-              }}
-              className="group"
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#FAF8F5';
-                e.currentTarget.style.borderLeftColor = 'var(--bronze)';
-                e.currentTarget.style.paddingLeft = 'calc(clamp(2rem, 3.5vw, 3rem) + 4px)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = 'var(--atelier-white)';
-                e.currentTarget.style.borderLeftColor = 'transparent';
-                e.currentTarget.style.paddingLeft = 'clamp(2rem, 3.5vw, 3rem)';
-              }}
-            >
-              {/* Number and Title */}
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1.75rem' }}>
-                <span 
-                  style={{
-                    fontFamily: "var(--font-heading, sans-serif)",
-                    fontSize: '1.5rem',
-                    color: 'var(--bronze)',
-                    fontWeight: 600,
-                    lineHeight: 1
-                  }}
+          <Link
+            to="/services"
+            className="btn-kinetic inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-white/20 text-xs font-medium text-limestone hover:border-brass hover:text-brassLight self-start lg:self-auto"
+          >
+            <span>Explore Full Scope</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        {/* Interactive Split Anatomy Explorer (Inspired by Simple Energy Engineering Section) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Left: Interactive Discipline Selector */}
+          <div className="lg:col-span-5 space-y-3">
+            {services.map((service, idx) => {
+              const isActive = idx === activeIndex;
+              return (
+                <button
+                  key={service.id}
+                  type="button"
+                  onClick={() => setActiveIndex(idx)}
+                  className={`w-full text-left p-5 rounded-xl border transition-all duration-200 ${
+                    isActive
+                      ? 'bg-slateDark border-brass text-limestone'
+                      : 'bg-white/[0.02] border-white/10 text-limestone/65 hover:bg-white/[0.05] hover:text-limestone'
+                  }`}
                 >
-                  {service.number || `0${index + 1}`}
-                </span>
-                <div>
-                  <h3 
-                    style={{
-                      fontFamily: "var(--font-heading, sans-serif)",
-                      fontSize: '1.25rem',
-                      fontWeight: 600,
-                      color: 'var(--noir)',
-                      marginBottom: '0.5rem'
-                    }}
-                  >
-                    {service.title}
-                  </h3>
-                  <p 
-                    style={{
-                      fontFamily: "var(--font-sans, sans-serif)",
-                      fontSize: '0.88rem',
-                      lineHeight: 1.65,
-                      color: 'var(--muted)',
-                      fontWeight: 300,
-                      maxWidth: '520px'
-                    }}
-                  >
-                    {service.short_desc}
-                  </p>
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="space-y-1.5">
+                      <span className={`font-mono text-xs ${isActive ? 'text-brassLight' : 'text-limestone/40'}`}>
+                        {service.number || `0${idx + 1}`}
+                      </span>
+                      <h3 className="font-display text-lg sm:text-xl font-medium">
+                        {service.title}
+                      </h3>
+                      <p className={`text-xs leading-relaxed ${isActive ? 'text-limestone/75' : 'text-limestone/45 line-clamp-2'}`}>
+                        {service.short_desc}
+                      </p>
+                    </div>
+                    <span
+                      className={`mt-1 w-2 h-2 rounded-full shrink-0 transition-colors ${
+                        isActive ? 'bg-brass' : 'bg-white/15'
+                      }`}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right: Visual Showcase & Engineering Deliverables */}
+          <div className="lg:col-span-7 rounded-2xl overflow-hidden bg-slateDark border border-white/12">
+            <div className="relative aspect-[16/10] overflow-hidden bg-charcoal">
+              <img
+                key={activeService.image}
+                src={activeService.image || '/images/service_planning.jpg'}
+                alt={activeService.title}
+                onError={(e) => {
+                  e.currentTarget.src = '/images/service_planning.jpg';
+                }}
+                className="w-full h-full object-cover transition-opacity duration-500"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slateDark via-transparent to-transparent" />
+              <div className="absolute top-4 left-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-obsidian/80 backdrop-blur-md border border-white/15 text-[11px] font-mono text-brassLight">
+                <Layers className="w-3.5 h-3.5" />
+                <span>Discipline {activeService.number || `0${activeIndex + 1}`}</span>
+              </div>
+            </div>
+
+            <div className="p-6 sm:p-8 space-y-6">
+              <div className="space-y-2">
+                <h3 className="font-display text-2xl sm:text-3xl font-medium text-limestone">
+                  {activeService.title}
+                </h3>
+                <p className="text-sm text-limestone/70 leading-relaxed">
+                  {activeService.full_desc}
+                </p>
+              </div>
+
+              {activeService.deliverables && activeService.deliverables.length > 0 && (
+                <div className="pt-5 border-t border-white/10">
+                  <div className="text-xs font-mono uppercase tracking-widest text-brass mb-3.5">
+                    Key Deliverables
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {activeService.deliverables.slice(0, 4).map((item, i) => (
+                      <div key={i} className="flex items-start gap-2.5 text-xs text-limestone/80 leading-relaxed">
+                        <CheckCircle2 className="w-4 h-4 text-brass shrink-0 mt-0.5" />
+                        <span>{item}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
-              {/* Scope Points */}
-              <div>
-                <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-                  {(service.deliverables || []).slice(0, 3).map((item, i) => (
-                    <li key={i} style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', fontSize: '0.82rem', color: 'var(--noir)' }}>
-                      <CheckCircle2 size={14} color="var(--bronze)" style={{ flexShrink: 0 }} />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
+                <Link
+                  to={`/contact?service=${encodeURIComponent(activeService.title)}`}
+                  className="btn-kinetic inline-flex items-center gap-2 px-6 py-3 rounded-full bg-brass text-obsidian text-xs font-semibold hover:bg-brassLight"
+                >
+                  <span>Enquire About This Scope</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </Link>
 
-              {/* Action Link */}
-              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                <Link to="/services" className="btn-link">
-                  <span>View Scope &amp; Process</span>
-                  <ArrowUpRight size={14} />
+                <Link
+                  to="/services"
+                  className="text-xs font-medium text-limestone/70 hover:text-brassLight transition-colors"
+                >
+                  View all {services.length} disciplines &rarr;
                 </Link>
               </div>
             </div>
-          ))}
+          </div>
         </div>
       </div>
     </section>
