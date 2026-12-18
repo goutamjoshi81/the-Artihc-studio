@@ -90,8 +90,8 @@ export default function ShopPage({ onOpenCart, onAddedToBag }) {
       />
 
       {/* Frosted Glass Filter & Search Bar */}
-      <section id="shop-catalog" className="sticky top-[68px] sm:top-[72px] z-30 glass-nav mobile-sticky-sync border-b border-white/70">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <section id="shop-catalog" className="sticky top-[68px] sm:top-[76px] z-30 glass-nav mobile-sticky-sync border-b border-white/70">
+        <div className="max-w-[1280px] mx-auto px-6 sm:px-10 lg:px-14 py-4 sm:py-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
             {categories.map((cat) => {
               const isActive = selectedCategory === cat.id;
@@ -126,8 +126,8 @@ export default function ShopPage({ onOpenCart, onAddedToBag }) {
       </section>
 
       {/* Product Grid */}
-      <section className="py-12 lg:py-16">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+      <section className="py-16 sm:py-20 lg:py-24">
+        <div className="max-w-[1280px] mx-auto px-6 sm:px-10 lg:px-14">
           {products.length === 0 ? (
             <div className="p-14 text-center rounded-3xl bg-[#F4F4F4] border border-[#E6E6E6] space-y-4">
               <div className="font-display text-2xl font-semibold text-[#111111]">
@@ -146,18 +146,17 @@ export default function ShopPage({ onOpenCart, onAddedToBag }) {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 sm:gap-8 lg:gap-10">
               {products.map((product) => {
                 const isAdded = addedId === product.id;
-                const quickSpecs = product.specs ? product.specs.slice(0, 2) : [];
                 return (
                   <article
                     key={product.id}
-                    className="group rounded-3xl overflow-hidden bg-[#F4F4F4] border border-[#E6E6E6] hover:border-[#111111]/30 transition-all flex flex-col justify-between p-5"
+                    className="group rounded-3xl overflow-hidden bg-[#F4F4F4] border border-[#E6E6E6] hover:border-[#111111]/30 transition-all flex flex-col justify-between p-6 sm:p-7"
                   >
-                    <div className="space-y-4">
+                    <div className="space-y-4 sm:space-y-5">
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-semibold text-[#666666]">
+                        <span className="text-xs font-medium text-[#666666]">
                           {product.categoryLabel}
                         </span>
                         {product.tag && (
@@ -170,7 +169,7 @@ export default function ShopPage({ onOpenCart, onAddedToBag }) {
                       <button
                         type="button"
                         onClick={() => setActiveProduct(product)}
-                        className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-white block text-left"
+                        className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-white block text-left"
                       >
                         <img
                           src={product.image}
@@ -180,34 +179,21 @@ export default function ShopPage({ onOpenCart, onAddedToBag }) {
                         />
                       </button>
 
-                      <div className="space-y-1.5">
+                      <div className="space-y-2 pt-1">
                         <button
                           type="button"
                           onClick={() => setActiveProduct(product)}
-                          className="font-display text-lg font-semibold text-[#111111] text-left hover:text-[#0F172B] block"
+                          className="font-display text-xl font-semibold text-[#111111] text-left hover:text-[#0F172B] block"
                         >
                           {product.name}
                         </button>
-                        <p className="text-xs text-[#666666] leading-relaxed line-clamp-2">
+                        <p className="text-xs sm:text-sm text-[#666666] leading-relaxed line-clamp-2">
                           {product.shortDesc}
                         </p>
                       </div>
-
-                      {quickSpecs.length > 0 && (
-                        <div className="grid grid-cols-2 gap-2 pt-3 border-t border-black/10">
-                          {quickSpecs.map((spec) => (
-                            <div key={spec.label}>
-                              <div className="text-[10px] text-[#666666]">{spec.label}</div>
-                              <div className="text-[11px] font-semibold text-[#111111] truncate mt-0.5">
-                                {spec.value.split('(')[0].trim()}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
                     </div>
 
-                    <div className="pt-4 mt-4 border-t border-black/10 space-y-3">
+                    <div className="pt-5 mt-5 border-t border-black/10 space-y-4">
                       <div className="flex items-center justify-between">
                         <span className="font-display text-xl font-semibold text-[#111111] tabular-nums">
                           {product.priceText}
@@ -224,7 +210,7 @@ export default function ShopPage({ onOpenCart, onAddedToBag }) {
                       <button
                         type="button"
                         onClick={() => handleAddToCart(product)}
-                        className={`btn-kinetic w-full py-2.5 rounded-full text-xs font-semibold flex items-center justify-center gap-2 ${isAdded
+                        className={`btn-kinetic w-full py-3 rounded-full text-xs font-semibold flex items-center justify-center gap-2 ${isAdded
                           ? 'bg-[#0D8A44] text-white shadow-md'
                           : 'btn-glossy-dark'
                           }`}
@@ -251,8 +237,8 @@ export default function ShopPage({ onOpenCart, onAddedToBag }) {
       </section>
 
       {/* Simple Trust Strip */}
-      <section className="pb-16">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 md:grid-cols-3 gap-5">
+      <section className="pb-20 sm:pb-24">
+        <div className="max-w-[1280px] mx-auto px-6 sm:px-10 lg:px-14 grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
           <div className="p-6 rounded-3xl bg-[#F4F4F4] border border-[#E6E6E6] flex items-start gap-4">
             <Ruler className="w-5 h-5 text-[#111111] shrink-0 mt-0.5" />
             <div>

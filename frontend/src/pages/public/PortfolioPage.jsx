@@ -56,8 +56,8 @@ export default function PortfolioPage() {
         }}
       />
 
-      <section id="portfolio-catalog" className="sticky top-[68px] sm:top-[72px] z-30 glass-nav mobile-sticky-sync border-b border-white/70">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <section id="portfolio-catalog" className="sticky top-[68px] sm:top-[76px] z-30 glass-nav mobile-sticky-sync border-b border-white/70">
+        <div className="max-w-[1280px] mx-auto px-6 sm:px-10 lg:px-14 py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
             {categories.map((cat) => {
               const isActive = selectedCategory === cat.slug;
@@ -103,8 +103,8 @@ export default function PortfolioPage() {
         </div>
       </section>
 
-      <section className="py-12 lg:py-16">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+      <section className="py-16 sm:py-20 lg:py-24">
+        <div className="max-w-[1280px] mx-auto px-6 sm:px-10 lg:px-14">
           {projects.length === 0 ? (
             <div className="p-14 text-center rounded-3xl bg-studioGrey border border-studioBorder space-y-4">
               <h2 className="font-display text-2xl font-semibold">No projects in this category yet</h2>
@@ -117,12 +117,12 @@ export default function PortfolioPage() {
               </button>
             </div>
           ) : viewMode === 'grid' ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 lg:gap-9">
               {projects.map((project) => (
                 <Link
                   key={project.id}
                   to={`/portfolio/${project.slug}`}
-                  className="group rounded-3xl overflow-hidden bg-studioGrey border border-studioBorder hover:border-ink/25 transition-all flex flex-col justify-between p-4"
+                  className="group rounded-3xl overflow-hidden bg-studioGrey border border-studioBorder hover:border-ink/25 transition-all flex flex-col justify-between p-5 sm:p-6"
                 >
                   <div>
                     <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-pure">

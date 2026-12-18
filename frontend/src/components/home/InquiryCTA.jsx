@@ -5,25 +5,25 @@ import Reveal from '../common/Reveal';
 
 export default function InquiryCTA() {
   return (
-    <section className="bg-pure text-ink py-16 lg:py-22 border-t border-studioBorder">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
+    <section className="bg-pure text-ink py-20 sm:py-24 lg:py-32 border-t border-studioBorder">
+      <div className="max-w-[1280px] mx-auto px-6 sm:px-10 lg:px-14">
         <Reveal>
-          <div className="max-w-2xl space-y-2 mb-10">
+          <div className="max-w-2xl space-y-2.5 mb-12 sm:mb-14">
             <span className="text-xs font-semibold uppercase tracking-wider text-inkMuted">
               How We Help
             </span>
             <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.02em]">
               Simple from start to finish
             </h2>
-            <p className="text-sm sm:text-base text-inkMuted">
+            <p className="text-sm sm:text-base text-inkMuted leading-relaxed">
               Whether you need a complete home interior, a custom wardrobe, or built-in appliances, our team takes care of everything.
             </p>
           </div>
         </Reveal>
 
         {/* Simple Energy Support-Style 3-Card Row */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div className="p-7 rounded-3xl bg-studioGrey border border-studioBorder flex flex-col justify-between gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 lg:gap-9">
+          <div className="p-7 sm:p-8 lg:p-9 rounded-3xl bg-studioGrey border border-studioBorder flex flex-col justify-between gap-7">
             <div className="space-y-3">
               <div className="w-10 h-10 rounded-full bg-pure border border-studioBorder flex items-center justify-center">
                 <Ruler className="w-4 h-4 text-ink" />
@@ -42,7 +42,7 @@ export default function InquiryCTA() {
             </Link>
           </div>
 
-          <div className="p-7 rounded-3xl bg-studioGrey border border-studioBorder flex flex-col justify-between gap-6">
+          <div className="p-7 sm:p-8 lg:p-9 rounded-3xl bg-studioGrey border border-studioBorder flex flex-col justify-between gap-7">
             <div className="space-y-3">
               <div className="w-10 h-10 rounded-full bg-pure border border-studioBorder flex items-center justify-center">
                 <ShieldCheck className="w-4 h-4 text-ink" />
@@ -65,7 +65,7 @@ export default function InquiryCTA() {
             </a>
           </div>
 
-          <div className="p-7 rounded-3xl bg-midnight text-white flex flex-col justify-between gap-6">
+          <div className="p-7 sm:p-8 lg:p-9 rounded-3xl bg-midnight text-white flex flex-col justify-between gap-7">
             <div className="space-y-3">
               <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
                 <MapPin className="w-4 h-4 text-white" />

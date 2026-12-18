@@ -6,8 +6,8 @@ import BrandLogo from './BrandLogo';
 export default function Footer() {
   return (
     <footer className="bg-studioGrey text-ink border-t border-studioBorder">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-12 pb-[calc(5.25rem+env(safe-area-inset-bottom))] sm:py-14 lg:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-studioBorder">
+      <div className="max-w-[1280px] mx-auto px-6 sm:px-10 lg:px-14 pt-16 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:py-20 lg:py-24">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12 pb-14 border-b border-studioBorder">
           {/* Brand */}
           <div className="md:col-span-4 space-y-4">
             <BrandLogo variant="dark" size="default" />

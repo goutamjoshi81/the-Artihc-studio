@@ -135,13 +135,12 @@ export default function Navbar({ onOpenCart }) {
   return (
     <>
       <header
-        className={`fixed top-0 inset-x-0 z-40 mobile-header-motion glass-nav border-b ${
-          isHeaderHidden && !mobileMenuOpen ? 'is-hidden-mobile' : ''
-        } ${isScrolled ? 'border-[#E6E6E6] shadow-[0_6px_28px_rgba(15,23,43,0.06)]' : 'border-[#E6E6E6]/80'
+        className={`fixed top-0 inset-x-0 z-40 mobile-header-motion glass-nav border-b ${isHeaderHidden && !mobileMenuOpen ? 'is-hidden-mobile' : ''
+          } ${isScrolled ? 'border-[#E6E6E6] shadow-[0_6px_28px_rgba(15,23,43,0.06)]' : 'border-[#E6E6E6]/80'
           }`}
       >
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 h-[68px] sm:h-[72px] flex items-center justify-between gap-4">
-          <div className="flex items-center gap-7 lg:gap-10 min-w-0">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-10 lg:px-14 h-[68px] sm:h-[76px] flex items-center justify-between gap-4">
+          <div className="flex items-center gap-8 lg:gap-12 min-w-0">
             <BrandLogo variant="dark" size="default" />
 
             <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-6 lg:gap-7">

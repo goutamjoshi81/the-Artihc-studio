@@ -46,24 +46,24 @@ export default function HeroSection() {
         </div>
 
         {/* Main Content */}
-        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-10 sm:pt-20 pb-[calc(4.75rem+env(safe-area-inset-bottom))] sm:pb-12 flex-1 flex flex-col justify-end">
-          <div key={current.id || current.title} className="max-w-2xl space-y-3 sm:space-y-4 animate-reveal">
+        <div className="relative z-10 max-w-[1280px] w-full mx-auto px-6 sm:px-10 lg:px-14 pt-12 sm:pt-20 pb-[calc(5.25rem+env(safe-area-inset-bottom))] sm:pb-14 flex-1 flex flex-col justify-end">
+          <div key={current.id || current.title} className="max-w-2xl space-y-4 sm:space-y-5 animate-reveal">
             <span className="inline-block px-3.5 py-1 rounded-full bg-white/18 backdrop-blur-xl border border-white/35 text-xs sm:text-sm font-medium text-white shadow-[0_6px_20px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.45)]">
               {current.eyebrow}
             </span>
 
-            <h1 className="font-display text-[clamp(2rem,5.2vw,4.5rem)] font-semibold leading-[1.06] sm:leading-[1.03] tracking-[-0.03em] text-white">
+            <h1 className="font-display text-[clamp(2rem,5vw,4.25rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-white">
               {current.title}
             </h1>
 
-            <p className="text-sm sm:text-xl text-white/85 font-normal max-w-lg leading-relaxed">
+            <p className="text-sm sm:text-lg lg:text-xl text-white/85 font-normal max-w-lg leading-relaxed">
               {current.subtitle}
             </p>
 
-            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-3 sm:pt-4">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-3 sm:pt-4">
               <Link
                 to={current.primaryLink}
-                className="btn-kinetic btn-glossy-light inline-flex items-center justify-center gap-2 px-5 py-3 sm:px-7 sm:py-3.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap"
+                className="btn-kinetic btn-glossy-light inline-flex items-center justify-center gap-2 px-6 py-3 sm:px-7 sm:py-3.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap"
               >
                 {current.primaryLink === '/shop' && <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
                 <span>{current.primaryText}</span>
@@ -71,7 +71,7 @@ export default function HeroSection() {
 
               <Link
                 to={current.secondaryLink}
-                className="btn-kinetic btn-glossy-glass inline-flex items-center justify-center gap-1.5 sm:gap-2 px-5 py-3 sm:px-7 sm:py-3.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap"
+                className="btn-kinetic btn-glossy-glass inline-flex items-center justify-center gap-1.5 sm:gap-2 px-6 py-3 sm:px-7 sm:py-3.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap"
               >
                 <span>{current.secondaryText}</span>
                 <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -81,7 +81,7 @@ export default function HeroSection() {
 
           {/* 4-Bar Progress Switcher */}
           <div
-            className="mt-8 sm:mt-12 grid gap-2.5 sm:gap-3 max-w-2xl"
+            className="mt-10 sm:mt-14 grid gap-3 sm:gap-4 max-w-2xl"
             style={{ gridTemplateColumns: `repeat(${slides.length}, minmax(0, 1fr))` }}
             role="tablist"
             aria-label="Banner slides"

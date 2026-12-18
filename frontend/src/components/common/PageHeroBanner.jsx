@@ -36,8 +36,8 @@ export default function PageHeroBanner({
         </div>
 
         {/* Hero Foreground Content */}
-        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 pt-10 pb-[calc(4.75rem+env(safe-area-inset-bottom))] sm:pb-12 flex flex-col justify-end gap-5">
-          <div className="max-w-2xl space-y-3 sm:space-y-4 animate-reveal">
+        <div className="relative z-10 max-w-[1280px] w-full mx-auto px-6 sm:px-10 lg:px-14 pt-12 pb-[calc(5.25rem+env(safe-area-inset-bottom))] sm:pb-14 flex flex-col justify-end gap-6">
+          <div className="max-w-2xl space-y-4 sm:space-y-5 animate-reveal">
             {eyebrow && (
               <span className="inline-block px-3.5 py-1 rounded-full bg-white/18 backdrop-blur-xl border border-white/35 text-xs sm:text-sm font-medium text-white shadow-[0_6px_20px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.45)]">
                 {eyebrow}
