@@ -187,6 +187,23 @@ p {
   animation: revealUp 0.5s var(--ease-out) both;
 }
 
+@keyframes dropdownReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-dropdown {
+  transform-origin: top left;
+  animation: dropdownReveal 0.18s var(--ease-out) both;
+}
+
 /* Blurry Glossy Frosted Glass Surfaces for Popups, Drawers, Navbar & Overlays */
 .glass-backdrop {
   background-color: rgba(244, 247, 251, 0.30);
