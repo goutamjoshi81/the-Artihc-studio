@@ -1,4 +1,5 @@
 import express from 'express';
+import pool, { dbConfig } from '../config/db.js';
 import {
   getAllProjects,
   getProjectBySlug,
@@ -6,7 +7,12 @@ import {
   updateProject,
   deleteProject
 } from '../controllers/projectController.js';
-import { getAllServices, updateService } from '../controllers/serviceController.js';
+import {
+  getAllServices,
+  createService,
+  updateService,
+  deleteService
+} from '../controllers/serviceController.js';
 import {
   createEnquiry,
   getAllEnquiries,
@@ -14,9 +20,42 @@ import {
   deleteEnquiry
 } from '../controllers/enquiryController.js';
 import { getAllCategories } from '../controllers/categoryController.js';
-import { getAnalytics, login } from '../controllers/analyticsController.js';
+import { getAnalytics, trackAnalyticsEvent, login } from '../controllers/analyticsController.js';
+import {
+  getAllHeroSlides,
+  createHeroSlide,
+  updateHeroSlide,
+  deleteHeroSlide
+} from '../controllers/heroController.js';
+import {
+  getShopCategories,
+  createShopCategory,
+  updateShopCategory,
+  deleteShopCategory,
+  getShopProducts,
+  createShopProduct,
+  updateShopProduct,
+  deleteShopProduct
+} from '../controllers/shopController.js';
 
 const router = express.Router();
+
+// Hero Slides
+router.get('/hero-slides', getAllHeroSlides);
+router.post('/hero-slides', createHeroSlide);
+router.put('/hero-slides/:id', updateHeroSlide);
+router.delete('/hero-slides/:id', deleteHeroSlide);
+
+// Shop Categories & Products
+router.get('/shop/categories', getShopCategories);
+router.post('/shop/categories', createShopCategory);
+router.put('/shop/categories/:id', updateShopCategory);
+router.delete('/shop/categories/:id', deleteShopCategory);
+
+router.get('/shop/products', getShopProducts);
+router.post('/shop/products', createShopProduct);
+router.put('/shop/products/:id', updateShopProduct);
+router.delete('/shop/products/:id', deleteShopProduct);
 
 // Projects
 router.get('/projects', getAllProjects);
@@ -30,9 +69,11 @@ router.get('/categories', getAllCategories);
 
 // Services
 router.get('/services', getAllServices);
+router.post('/services', createService);
 router.put('/services/:id', updateService);
+router.delete('/services/:id', deleteService);
 
-// Enquiries (Concierge & Project Commissions)
+// Enquiries (Consultation & Shop Orders)
 router.post('/enquiries', createEnquiry);
 router.get('/enquiries', getAllEnquiries);
 router.patch('/enquiries/:id', updateEnquiryStatus);
@@ -40,17 +81,28 @@ router.delete('/enquiries/:id', deleteEnquiry);
 
 // Analytics & Auth
 router.get('/analytics', getAnalytics);
+router.post('/analytics/track', trackAnalyticsEvent);
 router.post('/auth/login', login);
 
 // Health check
-router.get('/health', (req, res) => {
+router.get('/health', async (req, res) => {
+  let dbConnected = false;
+  let dbError = null;
+  try {
+    await pool.query('SELECT 1');
+    dbConnected = true;
+  } catch (err) {
+    dbError = err.message;
+  }
+
   res.json({
     status: 'online',
     timestamp: new Date().toISOString(),
     service: 'The Artihc Studio API',
-    database: '127.0.0.1:3306'
+    database: dbConfig.database,
+    dbConnected,
+    ...(dbError ? { dbError } : {})
   });
 });
 
 export default router;
-

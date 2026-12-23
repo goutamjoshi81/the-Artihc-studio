@@ -1,10 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BarChart3, ExternalLink, Activity, Eye, MousePointer, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import AdminLayout from '../../components/admin/AdminLayout';
 import { studioStore } from '../../data/store';
 
 export default function AdminAnalyticsPage() {
-  const analytics = studioStore.analytics;
+  const [analytics, setAnalytics] = useState(studioStore.analytics);
+
+  useEffect(() => {
+    studioStore.syncWithBackend();
+    const update = () => setAnalytics({ ...studioStore.analytics });
+    update();
+    return studioStore.subscribe(update);
+  }, []);
 
   return (
     <AdminLayout activeTab="analytics">
@@ -144,19 +151,27 @@ export default function AdminAnalyticsPage() {
             </tr>
           </thead>
           <tbody>
-            {analytics.topPages.map((page, idx) => (
-              <tr key={idx} style={{ borderBottom: '1px solid #F3F4F6' }}>
-                <td style={{ padding: '1rem 1.5rem' }}>
-                  <code style={{ color: '#4F46E5', fontWeight: 600 }}>{page.path}</code>
-                </td>
-                <td style={{ padding: '1rem', color: '#374151' }}>
-                  {page.title}
-                </td>
-                <td style={{ padding: '1rem 1.5rem', textAlign: 'right', fontWeight: 600, color: '#111827' }}>
-                  {page.views.toLocaleString()}
+            {analytics.topPages.length === 0 ? (
+              <tr>
+                <td colSpan={3} style={{ padding: '2rem 1.5rem', textAlign: 'center', color: '#6B7280', fontSize: '0.85rem' }}>
+                  No tracked page views recorded yet. Live visits to your public pages will appear here automatically.
                 </td>
               </tr>
-            ))}
+            ) : (
+              analytics.topPages.map((page, idx) => (
+                <tr key={idx} style={{ borderBottom: '1px solid #F3F4F6' }}>
+                  <td style={{ padding: '1rem 1.5rem' }}>
+                    <code style={{ color: '#4F46E5', fontWeight: 600 }}>{page.path}</code>
+                  </td>
+                  <td style={{ padding: '1rem', color: '#374151' }}>
+                    {page.title}
+                  </td>
+                  <td style={{ padding: '1rem 1.5rem', textAlign: 'right', fontWeight: 600, color: '#111827' }}>
+                    {page.views.toLocaleString()}
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>

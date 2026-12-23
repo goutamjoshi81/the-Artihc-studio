@@ -57,7 +57,14 @@ export default function AdminEnquiriesPage() {
             </tr>
           </thead>
           <tbody>
-            {enquiries.map((enq) => (
+            {enquiries.length === 0 ? (
+              <tr>
+                <td colSpan={6} style={{ padding: '2.25rem 1.5rem', textAlign: 'center', color: '#6B7280', fontSize: '0.85rem' }}>
+                  No client enquiries yet. Submissions from your Contact page and Shop Cart will save directly to your database here.
+                </td>
+              </tr>
+            ) : (
+              enquiries.map((enq) => (
               <tr key={enq.id} style={{ borderBottom: '1px solid #F3F4F6' }}>
                 <td style={{ padding: '1rem 1.5rem' }}>
                   <strong style={{ display: 'block', color: '#111827' }}>{enq.name}</strong>
@@ -123,7 +130,8 @@ export default function AdminEnquiriesPage() {
                   </div>
                 </td>
               </tr>
-            ))}
+              ))
+            )}
           </tbody>
         </table>
       </div>

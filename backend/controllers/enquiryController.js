@@ -4,8 +4,8 @@ export async function createEnquiry(req, res) {
   try {
     const { name, email, phone, project_type, location, area, budget, message } = req.body;
 
-    if (!name || !email) {
-      return res.status(400).json({ success: false, error: 'Name and email are required.' });
+    if (!name || (!email && !phone)) {
+      return res.status(400).json({ success: false, error: 'Name and contact details are required.' });
     }
 
     const [result] = await pool.query(
@@ -13,7 +13,7 @@ export async function createEnquiry(req, res) {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new')`,
       [
         name,
-        email,
+        email || '',
         phone || '',
         project_type || 'Private Residential Villa',
         location || 'South India',
@@ -23,16 +23,22 @@ export async function createEnquiry(req, res) {
       ]
     );
 
+    await pool.query(
+      `INSERT INTO analytics_events (event_name, count)
+       VALUES ('enquiry_submit', 1)
+       ON DUPLICATE KEY UPDATE count = count + 1`
+    ).catch(() => {});
+
     const newEnquiry = {
       id: result.insertId,
       name,
-      email,
-      phone,
-      project_type,
-      location,
-      area,
-      budget,
-      message,
+      email: email || '',
+      phone: phone || '',
+      project_type: project_type || 'Private Residential Villa',
+      location: location || 'South India',
+      area: area || '',
+      budget: budget || '',
+      message: message || '',
       status: 'new',
       created_at: new Date().toISOString()
     };
@@ -84,4 +90,3 @@ export async function deleteEnquiry(req, res) {
     res.status(500).json({ success: false, error: err.message });
   }
 }
-

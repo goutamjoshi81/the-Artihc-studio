@@ -12,10 +12,10 @@ export async function getAllProjects(req, res) {
     `;
     const params = [];
 
-    if (status) {
+    if (status && status !== 'all') {
       query += ` AND p.status = ?`;
       params.push(status);
-    } else {
+    } else if (!status) {
       query += ` AND p.status = 'published'`;
     }
 

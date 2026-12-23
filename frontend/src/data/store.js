@@ -1,12 +1,12 @@
 // THE ARTIHC STUDIO — Connected Reactive Data Store
-// Connects to MySQL REST Endpoints at /api with LocalStorage fallback
+// Connects to MySQL REST Endpoints at /api with clean LocalStorage fallback when offline
 
-import { 
-  INITIAL_PROJECTS, 
-  INITIAL_SERVICES, 
-  INITIAL_CATEGORIES, 
-  INITIAL_ENQUIRIES, 
-  INITIAL_ANALYTICS 
+import {
+  INITIAL_PROJECTS,
+  INITIAL_SERVICES,
+  INITIAL_CATEGORIES,
+  INITIAL_ENQUIRIES,
+  INITIAL_ANALYTICS
 } from './initialData';
 import { INITIAL_SHOP_PRODUCTS, SHOP_CATEGORIES, INITIAL_HERO_SLIDES } from './shopData';
 
@@ -16,7 +16,7 @@ const STORAGE_KEYS = {
   PROJECTS: 'tas_projects_v3',
   SERVICES: 'tas_services_v3',
   CATEGORIES: 'tas_categories_v3',
-  ENQUIRIES: 'tas_enquiries_v3',
+  ENQUIRIES: 'tas_enquiries_v4',
   SHOP_PRODUCTS: 'tas_shop_products_v1',
   SHOP_CATEGORIES: 'tas_shop_categories_v1',
   HERO_SLIDES: 'tas_hero_slides_v1',
@@ -72,19 +72,33 @@ class StudioStore {
   // --- SYNC FROM BACKEND API ---
   async syncWithBackend() {
     try {
-      const [projRes, servRes, catRes, enqRes, analRes] = await Promise.allSettled([
-        fetch(`${API_BASE}/projects?status=published`),
-        fetch(`${API_BASE}/services`),
+      const [
+        projRes,
+        servRes,
+        catRes,
+        enqRes,
+        analRes,
+        heroRes,
+        shopCatRes,
+        shopProdRes
+      ] = await Promise.allSettled([
+        fetch(`${API_BASE}/projects?status=all`),
+        fetch(`${API_BASE}/services?status=all`),
         fetch(`${API_BASE}/categories`),
         fetch(`${API_BASE}/enquiries`),
-        fetch(`${API_BASE}/analytics`)
+        fetch(`${API_BASE}/analytics`),
+        fetch(`${API_BASE}/hero-slides`),
+        fetch(`${API_BASE}/shop/categories`),
+        fetch(`${API_BASE}/shop/products`)
       ]);
 
       let changed = false;
+      let anyDbSuccess = false;
 
       if (projRes.status === 'fulfilled' && projRes.value.ok) {
         const data = await projRes.value.json();
-        if (data.success && Array.isArray(data.data) && data.data.length > 0) {
+        if (data.success && Array.isArray(data.data)) {
+          anyDbSuccess = true;
           this.projects = data.data;
           setStorage(STORAGE_KEYS.PROJECTS, this.projects);
           changed = true;
@@ -93,7 +107,8 @@ class StudioStore {
 
       if (servRes.status === 'fulfilled' && servRes.value.ok) {
         const data = await servRes.value.json();
-        if (data.success && Array.isArray(data.data) && data.data.length > 0) {
+        if (data.success && Array.isArray(data.data)) {
+          anyDbSuccess = true;
           this.services = data.data;
           setStorage(STORAGE_KEYS.SERVICES, this.services);
           changed = true;
@@ -102,7 +117,8 @@ class StudioStore {
 
       if (catRes.status === 'fulfilled' && catRes.value.ok) {
         const data = await catRes.value.json();
-        if (data.success && Array.isArray(data.data) && data.data.length > 0) {
+        if (data.success && Array.isArray(data.data)) {
+          anyDbSuccess = true;
           this.categories = data.data;
           setStorage(STORAGE_KEYS.CATEGORIES, this.categories);
           changed = true;
@@ -112,6 +128,7 @@ class StudioStore {
       if (enqRes.status === 'fulfilled' && enqRes.value.ok) {
         const data = await enqRes.value.json();
         if (data.success && Array.isArray(data.data)) {
+          anyDbSuccess = true;
           this.enquiries = data.data;
           setStorage(STORAGE_KEYS.ENQUIRIES, this.enquiries);
           changed = true;
@@ -121,12 +138,45 @@ class StudioStore {
       if (analRes.status === 'fulfilled' && analRes.value.ok) {
         const data = await analRes.value.json();
         if (data.success && data.data) {
+          anyDbSuccess = true;
           this.analytics = data.data;
           changed = true;
         }
       }
 
-      this.isServerConnected = true;
+      if (heroRes.status === 'fulfilled' && heroRes.value.ok) {
+        const data = await heroRes.value.json();
+        if (data.success && Array.isArray(data.data)) {
+          anyDbSuccess = true;
+          if (data.data.length > 0) {
+            this.heroSlides = data.data;
+            setStorage(STORAGE_KEYS.HERO_SLIDES, this.heroSlides);
+            changed = true;
+          }
+        }
+      }
+
+      if (shopCatRes.status === 'fulfilled' && shopCatRes.value.ok) {
+        const data = await shopCatRes.value.json();
+        if (data.success && Array.isArray(data.data)) {
+          anyDbSuccess = true;
+          this.shopCategories = data.data;
+          setStorage(STORAGE_KEYS.SHOP_CATEGORIES, this.shopCategories);
+          changed = true;
+        }
+      }
+
+      if (shopProdRes.status === 'fulfilled' && shopProdRes.value.ok) {
+        const data = await shopProdRes.value.json();
+        if (data.success && Array.isArray(data.data)) {
+          anyDbSuccess = true;
+          this.shopProducts = data.data;
+          setStorage(STORAGE_KEYS.SHOP_PRODUCTS, this.shopProducts);
+          changed = true;
+        }
+      }
+
+      this.isServerConnected = anyDbSuccess;
       if (changed) this.notify();
     } catch (err) {
       console.warn('[StudioStore] Running in offline/cache mode:', err.message);
@@ -134,12 +184,27 @@ class StudioStore {
     }
   }
 
+  // --- ANALYTICS TRACKING ---
+  async trackEvent(event, meta = {}) {
+    try {
+      await fetch(`${API_BASE}/analytics/track`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event, ...meta })
+      });
+    } catch {
+      // Non-blocking telemetry
+    }
+  }
+
   // --- PROJECTS ---
   getProjects(filterCategory = 'all') {
     if (!filterCategory || filterCategory === 'all') {
-      return this.projects.filter(p => p.status === 'published');
+      return this.projects.filter((p) => p.status === 'published');
     }
-    return this.projects.filter(p => p.status === 'published' && (p.category_slug === filterCategory || p.category === filterCategory));
+    return this.projects.filter(
+      (p) => p.status === 'published' && (p.category_slug === filterCategory || p.category === filterCategory)
+    );
   }
 
   getAllProjectsAdmin() {
@@ -147,7 +212,7 @@ class StudioStore {
   }
 
   getProjectBySlug(slug) {
-    return this.projects.find(p => p.slug === slug);
+    return this.projects.find((p) => p.slug === slug);
   }
 
   async addProject(projectData) {
@@ -164,12 +229,10 @@ class StudioStore {
       ...projectData
     };
 
-    // Optimistic update
     this.projects = [newProject, ...this.projects];
     setStorage(STORAGE_KEYS.PROJECTS, this.projects);
     this.notify();
 
-    // Async sync to MySQL
     try {
       const res = await fetch(`${API_BASE}/projects`, {
         method: 'POST',
@@ -178,7 +241,14 @@ class StudioStore {
       });
       if (res.ok) {
         const result = await res.json();
-        if (result.id) newProject.id = result.id;
+        if (result.id) {
+          this.projects = this.projects.map((p) =>
+            p.id === newProject.id ? { ...p, id: result.id, slug: result.slug || p.slug } : p
+          );
+          newProject.id = result.id;
+          setStorage(STORAGE_KEYS.PROJECTS, this.projects);
+          this.notify();
+        }
       }
     } catch (e) {
       console.warn('[StudioStore] Failed to sync project creation to MySQL:', e);
@@ -188,7 +258,7 @@ class StudioStore {
   }
 
   async updateProject(id, updates) {
-    this.projects = this.projects.map(p => p.id === id ? { ...p, ...updates } : p);
+    this.projects = this.projects.map((p) => (p.id === id ? { ...p, ...updates } : p));
     setStorage(STORAGE_KEYS.PROJECTS, this.projects);
     this.notify();
 
@@ -204,7 +274,7 @@ class StudioStore {
   }
 
   async deleteProject(id) {
-    this.projects = this.projects.filter(p => p.id !== id);
+    this.projects = this.projects.filter((p) => p.id !== id);
     setStorage(STORAGE_KEYS.PROJECTS, this.projects);
     this.notify();
 
@@ -217,15 +287,60 @@ class StudioStore {
 
   // --- SERVICES ---
   getServices() {
-    return this.services.filter(s => s.status === 'published').sort((a, b) => a.sort_order - b.sort_order);
+    return this.services
+      .filter((s) => s.status === 'published')
+      .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
   }
 
   getAllServicesAdmin() {
-    return this.services.sort((a, b) => a.sort_order - b.sort_order);
+    return [...this.services].sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+  }
+
+  async addService(serviceData) {
+    const tempId = Date.now();
+    const nextOrder = serviceData.sort_order || this.services.length + 1;
+    const newService = {
+      id: tempId,
+      slug: (serviceData.title || 'discipline')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)+/g, ''),
+      number: String(nextOrder).padStart(2, '0'),
+      image: '/images/service_planning.jpg',
+      status: 'published',
+      deliverables: [],
+      sort_order: nextOrder,
+      ...serviceData
+    };
+
+    this.services = [...this.services, newService];
+    setStorage(STORAGE_KEYS.SERVICES, this.services);
+    this.notify();
+
+    try {
+      const res = await fetch(`${API_BASE}/services`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newService)
+      });
+      if (res.ok) {
+        const result = await res.json();
+        if (result.data) {
+          this.services = this.services.map((s) => (s.id === tempId ? result.data : s));
+          setStorage(STORAGE_KEYS.SERVICES, this.services);
+          this.notify();
+          return result.data;
+        }
+      }
+    } catch (e) {
+      console.warn('[StudioStore] Failed to sync service creation to MySQL:', e);
+    }
+
+    return newService;
   }
 
   async updateService(id, updates) {
-    this.services = this.services.map(s => s.id === id ? { ...s, ...updates } : s);
+    this.services = this.services.map((s) => (s.id === id ? { ...s, ...updates } : s));
     setStorage(STORAGE_KEYS.SERVICES, this.services);
     this.notify();
 
@@ -240,25 +355,36 @@ class StudioStore {
     }
   }
 
+  async deleteService(id) {
+    this.services = this.services.filter((s) => s.id !== id);
+    setStorage(STORAGE_KEYS.SERVICES, this.services);
+    this.notify();
+
+    try {
+      await fetch(`${API_BASE}/services/${id}`, { method: 'DELETE' });
+    } catch (e) {
+      console.warn('[StudioStore] Failed to sync service deletion to MySQL:', e);
+    }
+  }
+
   // --- ENQUIRIES ---
   getEnquiries() {
     return this.enquiries;
   }
 
   async submitEnquiry(formData) {
+    const tempId = Date.now();
     const newEnquiry = {
-      id: Date.now(),
+      id: tempId,
       ...formData,
       status: 'new',
       created_at: new Date().toISOString()
     };
 
-    // Optimistic local update
     this.enquiries = [newEnquiry, ...this.enquiries];
     setStorage(STORAGE_KEYS.ENQUIRIES, this.enquiries);
     this.notify();
 
-    // Persist to MySQL endpoint
     try {
       const res = await fetch(`${API_BASE}/enquiries`, {
         method: 'POST',
@@ -268,19 +394,21 @@ class StudioStore {
       if (res.ok) {
         const result = await res.json();
         if (result.data) {
-          this.enquiries[0] = result.data;
+          this.enquiries = this.enquiries.map((e) => (e.id === tempId ? result.data : e));
           setStorage(STORAGE_KEYS.ENQUIRIES, this.enquiries);
+          this.notify();
+          return result.data;
         }
       }
     } catch (e) {
-      console.warn('[StudioStore] Enquiry saved locally; MySQL offline or syncing:', e);
+      console.warn('[StudioStore] Enquiry saved locally; MySQL offline:', e);
     }
 
     return newEnquiry;
   }
 
   async updateEnquiryStatus(id, newStatus) {
-    this.enquiries = this.enquiries.map(e => e.id === id ? { ...e, status: newStatus } : e);
+    this.enquiries = this.enquiries.map((e) => (e.id === id ? { ...e, status: newStatus } : e));
     setStorage(STORAGE_KEYS.ENQUIRIES, this.enquiries);
     this.notify();
 
@@ -296,7 +424,7 @@ class StudioStore {
   }
 
   async deleteEnquiry(id) {
-    this.enquiries = this.enquiries.filter(e => e.id !== id);
+    this.enquiries = this.enquiries.filter((e) => e.id !== id);
     setStorage(STORAGE_KEYS.ENQUIRIES, this.enquiries);
     this.notify();
 
@@ -319,18 +447,18 @@ class StudioStore {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
       });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.success && data.session) {
-          setStorage(STORAGE_KEYS.AUTH, data.session);
-          return { success: true, session: data.session };
-        }
+      const data = await res.json();
+      if (res.ok && data.success && data.session) {
+        setStorage(STORAGE_KEYS.AUTH, data.session);
+        return { success: true, session: data.session };
+      }
+      if (res.status === 401) {
+        return { success: false, error: data.error || 'Invalid credentials.' };
       }
     } catch (e) {
-      console.warn('[StudioStore] Falling back to local auth verification');
+      console.warn('[StudioStore] Falling back to offline auth verification');
     }
 
-    // Local fallback check
     if (email === 'admin@artihcstudio.com' && password === 'artihc2026') {
       const session = {
         isAuthenticated: true,
@@ -340,7 +468,7 @@ class StudioStore {
       return { success: true, session };
     }
 
-    return { success: false, error: 'Invalid credentials. Use admin@artihcstudio.com / artihc2026' };
+    return { success: false, error: 'Invalid credentials.' };
   }
 
   logout() {
@@ -355,13 +483,14 @@ class StudioStore {
       : [{ id: 'all', label: 'All Products' }, ...this.shopCategories];
   }
 
-  addShopCategory(label) {
+  async addShopCategory(label) {
     const cleanLabel = String(label || '').trim();
     if (!cleanLabel) return null;
-    const baseSlug = cleanLabel
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)+/g, '') || `cat-${Date.now()}`;
+    const baseSlug =
+      cleanLabel
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)+/g, '') || `cat-${Date.now()}`;
     let id = baseSlug;
     if (this.shopCategories.some((c) => c.id === id)) {
       id = `${baseSlug}-${Date.now().toString().slice(-4)}`;
@@ -370,10 +499,32 @@ class StudioStore {
     this.shopCategories = [...this.shopCategories, newCat];
     setStorage(STORAGE_KEYS.SHOP_CATEGORIES, this.shopCategories);
     this.notify();
+
+    try {
+      const res = await fetch(`${API_BASE}/shop/categories`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: id, label: cleanLabel })
+      });
+      if (res.ok) {
+        const result = await res.json();
+        if (result.data) {
+          this.shopCategories = this.shopCategories.map((c) =>
+            c.id === id ? result.data : c
+          );
+          setStorage(STORAGE_KEYS.SHOP_CATEGORIES, this.shopCategories);
+          this.notify();
+          return result.data;
+        }
+      }
+    } catch (e) {
+      console.warn('[StudioStore] Failed to sync shop category creation to MySQL:', e);
+    }
+
     return newCat;
   }
 
-  updateShopCategory(id, newLabel) {
+  async updateShopCategory(id, newLabel) {
     if (!id || id === 'all') return;
     const cleanLabel = String(newLabel || '').trim();
     if (!cleanLabel) return;
@@ -386,9 +537,19 @@ class StudioStore {
     setStorage(STORAGE_KEYS.SHOP_CATEGORIES, this.shopCategories);
     setStorage(STORAGE_KEYS.SHOP_PRODUCTS, this.shopProducts);
     this.notify();
+
+    try {
+      await fetch(`${API_BASE}/shop/categories/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ label: cleanLabel })
+      });
+    } catch (e) {
+      console.warn('[StudioStore] Failed to sync shop category update to MySQL:', e);
+    }
   }
 
-  deleteShopCategory(id) {
+  async deleteShopCategory(id) {
     if (!id || id === 'all') return;
     this.shopCategories = this.shopCategories.filter((c) => c.id !== id);
     const fallbackCat = this.shopCategories.find((c) => c.id !== 'all') || {
@@ -403,17 +564,26 @@ class StudioStore {
     setStorage(STORAGE_KEYS.SHOP_CATEGORIES, this.shopCategories);
     setStorage(STORAGE_KEYS.SHOP_PRODUCTS, this.shopProducts);
     this.notify();
+
+    try {
+      await fetch(`${API_BASE}/shop/categories/${encodeURIComponent(id)}`, {
+        method: 'DELETE'
+      });
+    } catch (e) {
+      console.warn('[StudioStore] Failed to sync shop category deletion to MySQL:', e);
+    }
   }
 
   getAllShopProductsAdmin() {
     return this.shopProducts;
   }
 
-  addShopProduct(productData) {
+  async addShopProduct(productData) {
     const numPrice = Math.max(0, Number(productData.price) || 0);
     const cat = this.shopCategories.find((c) => c.id === productData.category);
+    const tempId = `shop-${Date.now()}`;
     const newProduct = {
-      id: `shop-${Date.now()}`,
+      id: tempId,
       name: String(productData.name || '').trim() || 'New Studio Product',
       category: productData.category || cat?.id || 'wardrobes',
       categoryLabel: productData.categoryLabel || cat?.label || 'Studio Product',
@@ -429,10 +599,30 @@ class StudioStore {
     this.shopProducts = [newProduct, ...this.shopProducts];
     setStorage(STORAGE_KEYS.SHOP_PRODUCTS, this.shopProducts);
     this.notify();
+
+    try {
+      const res = await fetch(`${API_BASE}/shop/products`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newProduct)
+      });
+      if (res.ok) {
+        const result = await res.json();
+        if (result.data) {
+          this.shopProducts = this.shopProducts.map((p) => (p.id === tempId ? result.data : p));
+          setStorage(STORAGE_KEYS.SHOP_PRODUCTS, this.shopProducts);
+          this.notify();
+          return result.data;
+        }
+      }
+    } catch (e) {
+      console.warn('[StudioStore] Failed to sync shop product creation to MySQL:', e);
+    }
+
     return newProduct;
   }
 
-  updateShopProduct(id, updates) {
+  async updateShopProduct(id, updates) {
     this.shopProducts = this.shopProducts.map((p) => {
       if (p.id !== id) return p;
       const nextPrice = updates.price !== undefined ? Math.max(0, Number(updates.price) || 0) : p.price;
@@ -453,12 +643,28 @@ class StudioStore {
     });
     setStorage(STORAGE_KEYS.SHOP_PRODUCTS, this.shopProducts);
     this.notify();
+
+    try {
+      await fetch(`${API_BASE}/shop/products/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updates)
+      });
+    } catch (e) {
+      console.warn('[StudioStore] Failed to sync shop product update to MySQL:', e);
+    }
   }
 
-  deleteShopProduct(id) {
+  async deleteShopProduct(id) {
     this.shopProducts = this.shopProducts.filter((p) => p.id !== id);
     setStorage(STORAGE_KEYS.SHOP_PRODUCTS, this.shopProducts);
     this.notify();
+
+    try {
+      await fetch(`${API_BASE}/shop/products/${id}`, { method: 'DELETE' });
+    } catch (e) {
+      console.warn('[StudioStore] Failed to sync shop product deletion to MySQL:', e);
+    }
   }
 
   getShopProducts(category = 'all') {
@@ -509,14 +715,21 @@ class StudioStore {
     this.notify();
   }
 
+  clearCart() {
+    this.cart = [];
+    setStorage(STORAGE_KEYS.CART, this.cart);
+    this.notify();
+  }
+
   // --- HERO BANNER SLIDES ---
   getHeroSlides() {
     return this.heroSlides && this.heroSlides.length > 0 ? this.heroSlides : INITIAL_HERO_SLIDES;
   }
 
-  addHeroSlide(slideData) {
+  async addHeroSlide(slideData) {
+    const tempId = `hero-${Date.now()}`;
     const newSlide = {
-      id: `hero-${Date.now()}`,
+      id: tempId,
       eyebrow: String(slideData.eyebrow || 'Featured').trim(),
       title: String(slideData.title || 'Modern Space').trim(),
       subtitle: String(slideData.subtitle || '').trim(),
@@ -530,22 +743,58 @@ class StudioStore {
     this.heroSlides = [...this.heroSlides, newSlide];
     setStorage(STORAGE_KEYS.HERO_SLIDES, this.heroSlides);
     this.notify();
+
+    try {
+      const res = await fetch(`${API_BASE}/hero-slides`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newSlide)
+      });
+      if (res.ok) {
+        const result = await res.json();
+        if (result.data) {
+          this.heroSlides = this.heroSlides.map((s) => (s.id === tempId ? result.data : s));
+          setStorage(STORAGE_KEYS.HERO_SLIDES, this.heroSlides);
+          this.notify();
+          return result.data;
+        }
+      }
+    } catch (e) {
+      console.warn('[StudioStore] Failed to sync hero slide creation to MySQL:', e);
+    }
+
     return newSlide;
   }
 
-  updateHeroSlide(id, updates) {
+  async updateHeroSlide(id, updates) {
     this.heroSlides = this.heroSlides.map((s) =>
       s.id === id ? { ...s, ...updates } : s
     );
     setStorage(STORAGE_KEYS.HERO_SLIDES, this.heroSlides);
     this.notify();
+
+    try {
+      await fetch(`${API_BASE}/hero-slides/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updates)
+      });
+    } catch (e) {
+      console.warn('[StudioStore] Failed to sync hero slide update to MySQL:', e);
+    }
   }
 
-  deleteHeroSlide(id) {
+  async deleteHeroSlide(id) {
     if (this.heroSlides.length <= 1) return;
     this.heroSlides = this.heroSlides.filter((s) => s.id !== id);
     setStorage(STORAGE_KEYS.HERO_SLIDES, this.heroSlides);
     this.notify();
+
+    try {
+      await fetch(`${API_BASE}/hero-slides/${id}`, { method: 'DELETE' });
+    } catch (e) {
+      console.warn('[StudioStore] Failed to sync hero slide deletion to MySQL:', e);
+    }
   }
 
   resetHeroSlides() {
@@ -554,13 +803,6 @@ class StudioStore {
     this.notify();
   }
 
-  clearCart() {
-    this.cart = [];
-    setStorage(STORAGE_KEYS.CART, this.cart);
-    this.notify();
-  }
-
-  // --- RESET TO SEED ---
   resetToDefaults() {
     localStorage.removeItem(STORAGE_KEYS.PROJECTS);
     localStorage.removeItem(STORAGE_KEYS.SERVICES);
@@ -576,8 +818,6 @@ class StudioStore {
     this.shopProducts = INITIAL_SHOP_PRODUCTS;
     this.shopCategories = SHOP_CATEGORIES;
     this.heroSlides = INITIAL_HERO_SLIDES;
-    this.notify();
-    this.shopCategories = SHOP_CATEGORIES;
     this.notify();
   }
 }

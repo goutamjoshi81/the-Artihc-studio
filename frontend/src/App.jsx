@@ -23,11 +23,19 @@ import AdminHeroPage from './pages/admin/AdminHeroPage';
 import AdminEnquiriesPage from './pages/admin/AdminEnquiriesPage';
 import AdminAnalyticsPage from './pages/admin/AdminAnalyticsPage';
 
+import { studioStore } from './data/store';
+
 function ScrollToTop() {
   const { pathname } = useLocation();
 
   React.useEffect(() => {
     window.scrollTo(0, 0);
+    if (!pathname.startsWith('/admin')) {
+      studioStore.trackEvent('page_view', {
+        path: pathname,
+        title: document.title || pathname
+      });
+    }
   }, [pathname]);
 
   return null;

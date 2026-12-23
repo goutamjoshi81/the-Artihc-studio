@@ -25,6 +25,7 @@ export default function AdminDashboardPage() {
   const [analytics, setAnalytics] = useState(null);
 
   useEffect(() => {
+    studioStore.syncWithBackend();
     const update = () => {
       setProjects(studioStore.getAllProjectsAdmin());
       setServices(studioStore.getAllServicesAdmin());
@@ -114,10 +115,10 @@ export default function AdminDashboardPage() {
             </div>
           </div>
           <div style={{ fontSize: '2rem', fontWeight: 700, color: '#111827', lineHeight: 1 }}>
-            {analytics?.summary?.monthlyVisitors?.toLocaleString() || '4,820'}
+            {(analytics?.summary?.monthlyVisitors ?? 0).toLocaleString()}
           </div>
           <span style={{ fontSize: '0.75rem', color: '#6B7280', display: 'inline-flex', alignItems: 'center', gap: '0.25rem', marginTop: '0.5rem' }}>
-            Avg session {analytics?.summary?.avgSessionDuration || '3m 42s'}
+            Status: {analytics?.summary?.avgSessionDuration ?? '0m 00s'}
           </span>
         </div>
       </div>
@@ -224,7 +225,14 @@ export default function AdminDashboardPage() {
               </tr>
             </thead>
             <tbody>
-              {enquiries.slice(0, 5).map((enq) => (
+              {enquiries.length === 0 ? (
+                <tr>
+                  <td colSpan={6} style={{ padding: '2rem 1.5rem', textAlign: 'center', color: '#6B7280', fontSize: '0.85rem' }}>
+                    No client enquiries received yet. New enquiries from the website appear here live.
+                  </td>
+                </tr>
+              ) : (
+                enquiries.slice(0, 5).map((enq) => (
                 <tr key={enq.id} style={{ borderBottom: '1px solid #F3F4F6' }}>
                   <td style={{ padding: '1rem 1.5rem' }}>
                     <strong style={{ display: 'block', color: '#111827' }}>{enq.name}</strong>
@@ -278,7 +286,8 @@ export default function AdminDashboardPage() {
                     </a>
                   </td>
                 </tr>
-              ))}
+                ))
+              )}
             </tbody>
           </table>
         </div>

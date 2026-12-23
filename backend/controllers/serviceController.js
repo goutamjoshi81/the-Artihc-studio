@@ -6,10 +6,10 @@ export async function getAllServices(req, res) {
     let query = `SELECT * FROM services`;
     const params = [];
 
-    if (status) {
+    if (status && status !== 'all') {
       query += ` WHERE status = ?`;
       params.push(status);
-    } else {
+    } else if (!status) {
       query += ` WHERE status = 'published'`;
     }
 
@@ -37,6 +37,63 @@ export async function getAllServices(req, res) {
   }
 }
 
+export async function createService(req, res) {
+  try {
+    const s = req.body;
+    const [[countRow]] = await pool.query(`SELECT COUNT(*) AS cnt FROM services`);
+    const nextOrder = Number(s.sort_order || (Number(countRow?.cnt || 0) + 1));
+    const number = s.number || String(nextOrder).padStart(2, '0');
+
+    let slug =
+      s.slug ||
+      String(s.title || 'service')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)+/g, '');
+    const [existing] = await pool.query(`SELECT id FROM services WHERE slug = ?`, [slug]);
+    if (existing.length > 0) {
+      slug = `${slug}-${Date.now().toString().slice(-4)}`;
+    }
+
+    const [result] = await pool.query(
+      `INSERT INTO services (
+        title, slug, number, image, short_desc, full_desc, deliverables, sort_order, status
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        s.title || 'Studio Discipline',
+        slug,
+        number,
+        s.image || '/images/service_planning.jpg',
+        s.short_desc || '',
+        s.full_desc || s.short_desc || '',
+        JSON.stringify(Array.isArray(s.deliverables) ? s.deliverables : []),
+        nextOrder,
+        s.status || 'published'
+      ]
+    );
+
+    res.status(201).json({
+      success: true,
+      message: 'Service created successfully',
+      data: {
+        id: result.insertId,
+        title: s.title || 'Studio Discipline',
+        slug,
+        number,
+        image: s.image || '/images/service_planning.jpg',
+        short_desc: s.short_desc || '',
+        full_desc: s.full_desc || s.short_desc || '',
+        deliverables: Array.isArray(s.deliverables) ? s.deliverables : [],
+        sort_order: nextOrder,
+        status: s.status || 'published'
+      }
+    });
+  } catch (err) {
+    console.error('Error creating service:', err);
+    res.status(500).json({ success: false, error: err.message });
+  }
+}
+
 export async function updateService(req, res) {
   try {
     const { id } = req.params;
@@ -53,13 +110,13 @@ export async function updateService(req, res) {
         status = COALESCE(?, status)
        WHERE id = ?`,
       [
-        s.title,
-        s.short_desc,
-        s.full_desc,
-        s.image,
+        s.title ?? null,
+        s.short_desc ?? null,
+        s.full_desc ?? null,
+        s.image ?? null,
         s.deliverables ? JSON.stringify(s.deliverables) : null,
-        s.sort_order,
-        s.status,
+        s.sort_order ?? null,
+        s.status ?? null,
         id
       ]
     );
@@ -71,3 +128,13 @@ export async function updateService(req, res) {
   }
 }
 
+export async function deleteService(req, res) {
+  try {
+    const { id } = req.params;
+    await pool.query(`DELETE FROM services WHERE id = ?`, [id]);
+    res.json({ success: true, message: 'Service deleted successfully' });
+  } catch (err) {
+    console.error('Error deleting service:', err);
+    res.status(500).json({ success: false, error: err.message });
+  }
+}

@@ -331,80 +331,35 @@ export const INITIAL_SERVICES = [
   }
 ];
 
-export const INITIAL_ENQUIRIES = [
-  {
-    id: 1,
-    name: 'Vikramaditya Rao',
-    phone: '+91 98450 12345',
-    email: 'v.rao@solargroup.com',
-    project_type: 'Bespoke Luxury Villa',
-    location: 'Jubilee Hills, Hyderabad',
-    area: '10,500 SQ.FT',
-    budget: '₹2.5 Cr – ₹4 Cr',
-    message: 'We recently acquired a 1,200 sq.yard corner plot in Jubilee Hills and are looking for full architectural planning and turnkey interior execution. We admire your warm minimalist and stone materiality aesthetic.',
-    status: 'new',
-    created_at: '2026-10-01 10:45 AM'
-  },
-  {
-    id: 2,
-    name: 'Ananya & Siddharth Reddy',
-    phone: '+91 99002 88761',
-    email: 'ananya.reddy@gmail.com',
-    project_type: 'Penthouse Duplex',
-    location: 'Indiranagar, Bangalore',
-    area: '6,200 SQ.FT',
-    budget: '₹1.5 Cr – ₹2.5 Cr',
-    message: 'Looking to restructure a penthouse duplex currently in bare shell condition. We require complete interior architecture, custom walnut millwork, and smart lighting design.',
-    status: 'contacted',
-    created_at: '2026-09-29 03:20 PM'
-  },
-  {
-    id: 3,
-    name: 'K. Balakrishna',
-    phone: '+91 94419 00122',
-    email: 'kbala@tirupatitrust.org',
-    project_type: 'Contemporary Country Estate',
-    location: 'Tirupati Foothills',
-    area: '15,000 SQ.FT',
-    budget: '₹4 Cr+',
-    message: 'Requesting a site meeting at our farmland in Tirupati to discuss architectural master planning for a multi-generational family retreat.',
-    status: 'in_review',
-    created_at: '2026-09-27 11:15 AM'
-  }
-];
+export const INITIAL_ENQUIRIES = [];
 
 export const INITIAL_ANALYTICS = {
   summary: {
-    monthlyVisitors: 4820,
-    pageViews: 19430,
-    avgSessionDuration: '3m 42s',
-    bounceRate: '34.2%',
-    activeLiveSessions: 14,
-    conversionRate: '4.8%'
+    monthlyVisitors: 0,
+    pageViews: 0,
+    avgSessionDuration: '0m 00s',
+    bounceRate: '0%',
+    activeLiveSessions: 0,
+    conversionRate: '0%'
   },
-  topPages: [
-    { path: '/', views: 9840, title: 'Home — Monograph Experience' },
-    { path: '/portfolio', views: 5120, title: 'Portfolio — Selected Architectural Works' },
-    { path: '/portfolio/the-house-of-allay', views: 2450, title: 'Project: The House of Allay' },
-    { path: '/services', views: 1840, title: 'Services — Spatial Disciplines' },
-    { path: '/contact', views: 1180, title: 'Contact — Project Commission' }
-  ],
+  topPages: [],
   clarityStats: {
-    recordingsCount: 1840,
-    deadClicksPct: '1.2%',
-    rageClicksPct: '0.4%',
-    scrollDepthAvg: '74%',
-    clarityProjectId: 'clrt_tas_live_9082'
+    recordingsCount: 0,
+    deadClicksPct: '0%',
+    rageClicksPct: '0%',
+    scrollDepthAvg: '0%',
+    clarityProjectId: 'Not Configured'
   },
   ga4Stats: {
-    measurementId: 'G-TAS882194',
+    measurementId: 'Not Configured',
     events: [
-      { name: 'page_view', count: 19430 },
-      { name: 'project_view', count: 6890 },
-      { name: 'service_view', count: 2450 },
-      { name: 'enquiry_start', count: 412 },
-      { name: 'enquiry_submit', count: 78 },
-      { name: 'whatsapp_click', count: 154 }
+      { name: 'page_view', count: 0 },
+      { name: 'project_view', count: 0 },
+      { name: 'service_view', count: 0 },
+      { name: 'shop_view', count: 0 },
+      { name: 'enquiry_start', count: 0 },
+      { name: 'enquiry_submit', count: 0 },
+      { name: 'whatsapp_click', count: 0 }
     ]
   }
 };
