@@ -1,13 +1,21 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
 import apiRoutes from './routes/api.js';
 import { testConnection } from './config/db.js';
 
-dotenv.config();
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+dotenv.config({ path: path.resolve(__dirname, '.env') });
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const frontendDistPath = path.resolve(__dirname, '../frontend/dist');
+const frontendIndexPath = path.join(frontendDistPath, 'index.html');
 
 // Middleware
 app.use(cors({
@@ -25,22 +33,33 @@ app.use((req, res, next) => {
 
 // Mount API routes
 app.use('/api', apiRoutes);
-
-// Root greeting
-app.get('/', (req, res) => {
-  res.json({
-    atelier: 'The Artihc Studio',
-    architecture: 'Monolithic & Warm Minimalist Sanctuaries',
-    endpoints: {
-      health: '/api/health',
-      projects: '/api/projects',
-      categories: '/api/categories',
-      services: '/api/services',
-      enquiries: '/api/enquiries',
-      analytics: '/api/analytics'
-    }
-  });
+app.use('/api', (req, res) => {
+  res.status(404).json({ success: false, error: 'API endpoint not found' });
 });
+
+// Serve built React frontend when frontend/dist exists
+if (fs.existsSync(frontendIndexPath)) {
+  app.use(express.static(frontendDistPath));
+  app.get('*', (req, res) => {
+    res.sendFile(frontendIndexPath);
+  });
+} else {
+  // Root greeting when running API standalone
+  app.get('/', (req, res) => {
+    res.json({
+      atelier: 'The Artihc Studio',
+      architecture: 'Monolithic & Warm Minimalist Sanctuaries',
+      endpoints: {
+        health: '/api/health',
+        projects: '/api/projects',
+        categories: '/api/categories',
+        services: '/api/services',
+        enquiries: '/api/enquiries',
+        analytics: '/api/analytics'
+      }
+    });
+  });
+}
 
 // Error handling middleware
 app.use((err, req, res, next) => {

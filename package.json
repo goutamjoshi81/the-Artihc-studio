@@ -2,8 +2,16 @@
   "name": "the-artihc-studio-workspace",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
+  "main": "backend/server.js",
   "description": "The Artihc Studio — Monolithic Architecture & Interior Atelier",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "scripts": {
+    "postinstall": "npm run build",
+    "build": "npm install --prefix backend && npm install --prefix frontend --include=dev && npm run build --prefix frontend",
+    "start": "npm start --prefix backend",
     "dev:frontend": "npm run dev --prefix frontend",
     "dev:backend": "npm run dev --prefix backend",
     "build:frontend": "npm run build --prefix frontend",
